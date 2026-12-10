@@ -11,3 +11,15 @@ Backlog technique du dépôt (voir `conventions-suivi-taches.adoc` de `repos-met
 ## 📝 Documentation
 
 - [ ] README.adoc : l'en-tête (`Version 1.0.0, 27/07/2026`) et le badge `version-1.0.0` sont figés alors que le paquet en est à `1.6.1` (`pyproject.toml`, PyPI) — les retirer ou les faire suivre par semantic-release (repéré le 2026-10-30, migration des TL;DR)
+
+## 🐛 Utilisable comme contrôle des pages de `writing-style` (relevé le 10/12/2026)
+
+`writing-style` veut contrôler la typographie de ses pages avec cet outil plutôt qu'avec un script à lui (une seule implémentation des règles de `typographie.adoc`). Lancé sur une copie de ses pages (`french-typo --nbsp --no-list-punctuation`), l'outil réécrit à tort :
+
+- [ ] **Un mode `--check`** : lister les écarts (fichier, ligne, règle) et sortir en 1 sans rien réécrire, pour un hook ou un job de CI ; aujourd'hui l'outil ne fait que réécrire en place.
+- [ ] **Il retire des espaces insécables correctes** : `1 000 000`, `800 px`, `Louis XIV`, `chapitre III`, `1^er^ janvier`, `n^o^ 4`, `XX^e^ siècle` (U+00A0 dans la source) ressortent avec une espace ordinaire, contre la règle qu'il applique lui-même aux groupes de chiffres et aux unités.
+- [ ] **Il touche au code inline** : `` `&nbsp;` `` devient `` ` ` `` (U+00A0), alors que le README promet de ne jamais modifier le code inline.
+- [ ] **Il prend les repères de gabarit pour des guillemets simples** : `‹concept›` devient `‹ concept ›` avec des insécables ; à décider : ne traiter `‹ ›` que comme guillemets suivis d'une espace, ou laisser `writing-style` écrire ses gabarits autrement.
+- [ ] **Les contre-exemples** : `« KM »`, `« 1er »`, `« n° »`, cités exprès comme fautes, sont corrigés ; `writing-style` les écrit désormais en passage littéral (`+1er+`), que l'outil doit laisser intact : aujourd'hui il les corrige aussi (`+KM+` devient `+km+`, `+1er+` devient `+1^er^+`, constaté le 10/12/2026), alors que le passage littéral n'est pas du texte.
+
+Une fois le mode `--check` livré, `writing-style/scripts/check_rules.py` l'appelle (`french-typo --check --nbsp --no-list-punctuation docs/modules/ROOT/pages`).
