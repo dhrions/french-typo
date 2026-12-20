@@ -3,7 +3,7 @@ import re
 
 from french_typo.core.formatter import format_text
 from french_typo.adapters.asciidoc.protected import mask_protected, restore_protected
-from french_typo.adapters.asciidoc.rules import punctuate_bullet_line
+from french_typo.adapters.asciidoc.rules import punctuate_bullet_line, punctuate_item_end
 
 IGNORED_PREFIXES = ("//",)
 BULLET_START = re.compile(r'^\*\s+')
@@ -14,21 +14,54 @@ VERBATIM_DELIMITERS = ("----", "....", "++++")
 # The core engine writes superscripts as HTML, which Asciidoctor displays verbatim:
 # AsciiDoc has its own syntax (`1^er^`).
 HTML_SUP = re.compile(r'<sup>(.*?)</sup>')
+# A line that is only block attributes (`[cols="1h,2,2"]`, `[[anchor]]`) is read by
+# Asciidoctor, not by a reader: `1h` is a column spec, not an hour.
+BLOCK_ATTRIBUTES = re.compile(r'^\[[^\]]*\]\]?\s*$')
+# An attribute entry: its value goes verbatim into the HTML (`<meta>` for
+# `:description:`), where `2^e^` would show its carets.
+ATTRIBUTE_ENTRY = re.compile(r'^(:[\w-]+:)(.*)$')
+LEADING_SPACES = re.compile(r'^[ \t]*')
 # The core engine spells a non-breaking space '&nbsp;' (its lookarounds rely on it);
 # AsciiDoc source carries the character itself, readable and rendered as is.
 NBSP = "\u00a0"
 NBSP_ENTITY = "&nbsp;"
 
 
-def _format_prose(line: str, *, add_nbsp: bool) -> str:
-    """Apply the core rules to a line, leaving formulas, URLs, macro targets and code alone."""
-    masked, spans = mask_protected(line)
+def _format_prose(line: str, *, add_nbsp: bool, superscripts: bool = True) -> str:
+    """Apply the core rules to a line, leaving formulas, URLs, macro targets and code alone.
+
+    The leading indentation is kept: it carries the continuation of a list item, or a
+    literal paragraph.
+    """
+    indent = LEADING_SPACES.match(line).group(0)
+    masked, spans = mask_protected(line[len(indent):])
     # The conversion happens after masking, so inline code such as `&nbsp;` is never touched.
     masked = masked.replace(NBSP, NBSP_ENTITY)
-    formatted = format_text(masked, add_nbsp_enabled=add_nbsp, keep_existing_nbsp=True)
+    formatted = format_text(
+        masked,
+        add_nbsp_enabled=add_nbsp,
+        format_sup_numbers_enabled=superscripts,
+        keep_existing_nbsp=True,
+    )
     formatted = HTML_SUP.sub(r'^\1^', formatted)
     formatted = formatted.replace(NBSP_ENTITY, NBSP)
-    return restore_protected(formatted, spans)
+    return indent + restore_protected(formatted, spans)
+
+
+def _item_end(lines: list, start: int) -> int:
+    """Index of the last line of the list item that starts at `start`: continuation
+    lines run until a blank line, the next item, a block delimiter or a `+` join."""
+    end = start
+    while end + 1 < len(lines):
+        following = lines[end + 1].strip()
+        if (
+            following in ("", "+")
+            or following in VERBATIM_DELIMITERS
+            or BULLET_START.match(following)
+        ):
+            break
+        end += 1
+    return end
 
 
 def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) -> list:
@@ -47,6 +80,8 @@ def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) 
     result = []
     in_literal_block = False
     open_delimiter = None
+    # Line index -> is_last, for the last line of an item written over several lines.
+    pending_item_ends = {}
 
     for i, line in enumerate(lines):
         # Ligne vide → conservée telle quelle
@@ -67,6 +102,17 @@ def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) 
             result.append(line)
             continue
 
+        if BLOCK_ATTRIBUTES.match(stripped):
+            result.append(line)
+            continue
+
+        attribute = ATTRIBUTE_ENTRY.match(line)
+        if attribute:
+            name, value = attribute.groups()
+            result.append(name + _format_prose(value, add_nbsp=add_nbsp, superscripts=False)
+                          if value.strip() else line)
+            continue
+
         next_line = lines[i + 1] if i + 1 < len(lines) else ""
 
         # 🔹 Règle : ligne introductive avant une liste
@@ -81,15 +127,19 @@ def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) 
 
         # 2. Règles spécifiques aux listes AsciiDoc
         if punctuate_lists and BULLET_START.match(formatted):
-            is_last = not BULLET_START.match(next_line.lstrip())
-
-            formatted = punctuate_bullet_line(
-                formatted,
-                is_last=is_last,
-                add_nbsp=add_nbsp,
+            end = _item_end(lines, i)
+            after_item = lines[end + 1] if end + 1 < len(lines) else ""
+            is_last = not BULLET_START.match(after_item.lstrip())
+            if end == i:
+                formatted = punctuate_bullet_line(formatted, is_last=is_last, add_nbsp=add_nbsp)
+            else:
+                pending_item_ends[end] = is_last
+        elif punctuate_lists and i in pending_item_ends:
+            formatted = punctuate_item_end(
+                formatted, is_last=pending_item_ends.pop(i), add_nbsp=add_nbsp
             )
-            if formatted.endswith(NBSP_ENTITY + ";"):
-                formatted = formatted[: -len(NBSP_ENTITY) - 1] + NBSP + ";"
+        if formatted.endswith(NBSP_ENTITY + ";"):
+            formatted = formatted[: -len(NBSP_ENTITY) - 1] + NBSP + ";"
 
         result.append(formatted)
 

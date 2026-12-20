@@ -19,6 +19,17 @@ def punctuate_bullet_line(
     if not BULLET_LINE.match(line):
         return line
 
+    return punctuate_item_end(line, is_last=is_last, add_nbsp=add_nbsp)
+
+
+def punctuate_item_end(
+    line: str,
+    *,
+    is_last: bool,
+    add_nbsp: bool = False,
+) -> str:
+    """Ponctue la dernière ligne d'un item, qu'elle soit la ligne de puce ou une ligne
+    de continuation (item écrit sur plusieurs lignes)."""
     # An item that already ends with a colon (it introduces a sub-list), a question or an
     # exclamation mark keeps its punctuation: appending '.' or ';' gave 'cadre :.' and
     # 'possibilité ?.' (notes-videos, 2026-11-01).

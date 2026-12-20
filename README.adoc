@@ -155,14 +155,19 @@ L’adaptateur AsciiDoc permet de corriger automatiquement :
 * 📄 les paragraphes standards ;
 * 🚫 en ignorant les blocs littéraux, de code et de formule (`----`, `....`, `++++`) ;
 * 🚫 en ignorant les commentaires (`//`) ;
-* 🔤 en ignorant les marqueurs structurels (titres `= …`, attributs `:clé: valeur`,
-  chemins relatifs `./…`) et les URL, jamais touchés par les règles typographiques ;
+* 🔤 en ignorant les marqueurs structurels (titres `= …`, noms d'attributs `:clé:`, lignes
+  d'attributs de bloc `[cols="1h,2"]`, chemins relatifs `./…`) et les URL, jamais touchés
+  par les règles typographiques ; la valeur d'un attribut est corrigée, sans exposant
+  d'ordinal, puisqu'elle part telle quelle dans le HTML ;
 * 🔒 sans jamais modifier ce qui n'est pas du texte : formules (`stem:[…]`, `latexmath:[…]`),
   cible des macros (`link:`, `xref:`, `image:`…), URL, code inline, passages littéraux
   entre `+` et renvois `<<…>>`. Le libellé entre crochets d'un lien reste corrigé ;
 * 🔢 en écrivant les ordinaux en exposant AsciiDoc (`1^er^`, `2^e^`, `n^o^`), pas en HTML ;
 * 📋 en ponctuant les fins d'items de liste, sauf avec `--no-list-punctuation` ; un item
-  qui se termine par `:`, `?`, `!` ou `…` garde sa ponctuation ;
+  qui se termine par `:`, `?`, `!` ou `…` garde sa ponctuation, et un item écrit sur
+  plusieurs lignes est ponctué à sa dernière ligne, le retrait des lignes de suite gardé ;
+* 🔣 en ne prenant `‹ ›` pour des guillemets que s'ils sont espacés : collés au mot
+  (`‹concept›`), ce sont des repères de gabarit, laissés tels quels ;
 * 🈳 en écrivant le vrai caractère insécable Unicode (`U+00A0`), pas l’entité HTML
   `&nbsp;` — celle-ci reste réservée à l’adaptateur Anki, pensé pour du HTML. Les
   insécables déjà présentes sont conservées, avec ou sans `--nbsp`. Un fichier

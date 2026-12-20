@@ -57,3 +57,35 @@ def test_space_next_to_existing_nbsp_is_absorbed(tmp_path):
 def test_list_punctuation_after_existing_nbsp(tmp_path):
     content = f"* un{NBSP};\n* deux\n"
     assert _format(tmp_path, content, add_nbsp=True) == f"* un{NBSP};\n* deux.\n"
+
+
+def test_block_attribute_line_is_untouched(tmp_path):
+    content = '[cols="1h,2,2"]\n|===\n|a |b |c\n|===\n'
+    assert _format(tmp_path, content, add_nbsp=True) == content
+
+
+def test_attribute_value_gets_no_superscript(tmp_path):
+    result = _format(tmp_path, ":description: la 2e personne : la suite\n", add_nbsp=True)
+    assert result == f":description: la 2e personne{NBSP}: la suite\n"
+
+
+def test_rule_identifier_is_not_a_unit(tmp_path):
+    line = "Soit 61 L‑16 et 56 L-4.\n"
+    assert _format(tmp_path, line, add_nbsp=True) == line
+    assert f"5{NBSP}L" in _format(tmp_path, "Verser 5 L d’eau.\n", add_nbsp=True)
+
+
+def test_template_markers_are_not_quotes(tmp_path):
+    line = "Le **‹concept›** ‹verbe›.\n"
+    assert _format(tmp_path, line, add_nbsp=True) == line
+    assert f"‹{NBSP}cité{NBSP}›" in _format(tmp_path, "Il dit ‹ cité › ici.\n", add_nbsp=True)
+
+
+def test_multiline_item_keeps_indent_without_punctuation(tmp_path):
+    content = "* Un item (MAC\n  suite de l’item\n* Autre\n"
+    assert _format(tmp_path, content, punctuate_lists=False) == content
+
+
+def test_multiline_item_is_punctuated_on_its_last_line(tmp_path):
+    content = "* Un item (MAC\n  suite de l’item\n* Autre\n  fin\n"
+    assert _format(tmp_path, content) == "* Un item (MAC\n  suite de l’item ;\n* Autre\n  fin.\n"

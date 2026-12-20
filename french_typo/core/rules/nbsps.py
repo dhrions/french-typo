@@ -51,9 +51,11 @@ def add_nbsp(text):
     text = re.sub(r'«(?!&nbsp;)\s*', '«&nbsp;', text)
     # Espace insécable avant les guillemets fermants (idempotent)
     text = re.sub(r'(?<!&nbsp;)\s*»', '&nbsp;»', text)
-    # Idem pour les guillemets simples ‹ › (citations imbriquées)
-    text = re.sub(r'‹(?!&nbsp;)\s*', '‹&nbsp;', text)
-    text = re.sub(r'(?<!&nbsp;)\s*›', '&nbsp;›', text)
+    # Idem pour les guillemets simples ‹ › (citations imbriquées), mais seulement
+    # s'ils sont déjà espacés : collés au mot (‹concept›), ce sont des repères de
+    # gabarit, pas des guillemets (writing-style, 10/12/2026)
+    text = re.sub(r'‹\s+', '‹&nbsp;', text)
+    text = re.sub(r'\s+›', '&nbsp;›', text)
 
     # On traite d'abord les cas spéciaux "?!" et "? !" en les marquant temporairement
     text = text.replace('?!', '___QUESTION_EXCLAMATION___')
@@ -102,7 +104,11 @@ def add_nbsp(text):
 
     # Espace insécable entre un chiffre et une unité de mesure (ex: 10 cm, 20 km)
     units = r'cm|km|m|g|kg|L|h|min|s|°C'
-    text = re.sub(rf'(\d)\s*({units})\b', r'\1&nbsp;\2', text, flags=re.IGNORECASE)
+    # Une unité suivie d'un trait d'union et d'un chiffre fait partie d'un
+    # identifiant (« 61 L‑16 », la règle L‑16), pas d'une mesure.
+    text = re.sub(
+        rf'(\d)\s*({units})\b(?![‑-]\d)', r'\1&nbsp;\2', text, flags=re.IGNORECASE
+    )
 
     # Espace insécable entre un chiffre et un symbole (ex: 10 %, 50 €, 10 $).
     # Le '%' est traité à part des deux autres : un '%' suivi de deux
