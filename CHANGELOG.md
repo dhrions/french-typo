@@ -1,6 +1,52 @@
 # CHANGELOG
 
 
+## v1.8.0 (2026-12-20)
+
+### Other
+
+- 📝 docs(todo): list items wrapped over several lines get broken by the list punctuation
+  ([`93224ad`](https://github.com/dhrions/french-typo/commit/93224ad111cdd52bd84b66953c13c339db056ad3))
+
+- 📝 docs(todo): migrate TODO.md to the one-line-per-task index with todo/ annexes
+  ([`de1d6ba`](https://github.com/dhrions/french-typo/commit/de1d6baf149fbc96635b20e6ee67dbac677b54ff))
+
+- 📝 docs(todo): note a second occurrence of the stripped non-breaking spaces
+  ([`95ae608`](https://github.com/dhrions/french-typo/commit/95ae6085a0cbe1b17c17174dd99192219c5b8c35))
+
+- 📝 docs(todo): note that nbsp are stripped from AsciiDoc without --nbsp
+  ([`30386f0`](https://github.com/dhrions/french-typo/commit/30386f0b709a9ee4bb01d757388b82f9c4e50578))
+
+- 📝 docs(todo): record the ordinal in commit hashes and the punctuation of journal entries
+  ([`0608753`](https://github.com/dhrions/french-typo/commit/06087539239a935848f16dfe9112cd3f388fd6f4))
+
+- 📝 docs: note that list indentation is lost even with --no-list-punctuation
+  ([`49b5fe3`](https://github.com/dhrions/french-typo/commit/49b5fe335eed9f1e749393750264ddc0556e34ce))
+
+- 📝 Log what stops french-typo from checking writing-style's pages
+  ([`68a357f`](https://github.com/dhrions/french-typo/commit/68a357fad746f8b01980dc58e167fb8eb718a9d7))
+
+- 📝 TODO: convert and check times as 13 h 20 (TYP-16)
+  ([`e30b642`](https://github.com/dhrions/french-typo/commit/e30b6423177cca92225c453fb3fa709905f65b88))
+
+- 📝 TODO: the check mode should also flag English terms set in roman (TYP-14)
+  ([`c68b625`](https://github.com/dhrions/french-typo/commit/c68b6257829d506c7c3ad66d3a1b341806fea836))
+
+- 🔧 ci: resync docs workflow and drop .repo-meta.json
+  ([`3a82a5b`](https://github.com/dhrions/french-typo/commit/3a82a5b17a08115ae3414928de24649b1d058369))
+
+### ✨
+
+- ✨ feat(asciidoc): add a --check mode and stop rewriting what writing-style keeps
+  ([`bec5de4`](https://github.com/dhrions/french-typo/commit/bec5de406cdc8351b3d0059d86c85f279c9a968b))
+
+- --check lists discrepancies (file, line, before/after) without writing, exits 1 if any - existing
+  non-breaking spaces are kept, with or without --nbsp - inline code and +literal+ passthroughs are
+  never touched - no ordinal superscript at the end of an alphanumeric word (commit hashes) - drop
+  the frozen 1.0.0 version from the README header and badge - TODO: remove the delivered items and
+  their annexes
+
+
 ## v1.7.1 (2026-11-03)
 
 ### 🐛
