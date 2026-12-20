@@ -14,13 +14,20 @@ VERBATIM_DELIMITERS = ("----", "....", "++++")
 # The core engine writes superscripts as HTML, which Asciidoctor displays verbatim:
 # AsciiDoc has its own syntax (`1^er^`).
 HTML_SUP = re.compile(r'<sup>(.*?)</sup>')
+# The core engine spells a non-breaking space '&nbsp;' (its lookarounds rely on it);
+# AsciiDoc source carries the character itself, readable and rendered as is.
+NBSP = "\u00a0"
+NBSP_ENTITY = "&nbsp;"
 
 
 def _format_prose(line: str, *, add_nbsp: bool) -> str:
     """Apply the core rules to a line, leaving formulas, URLs, macro targets and code alone."""
     masked, spans = mask_protected(line)
-    formatted = format_text(masked, add_nbsp_enabled=add_nbsp)
+    # The conversion happens after masking, so inline code such as `&nbsp;` is never touched.
+    masked = masked.replace(NBSP, NBSP_ENTITY)
+    formatted = format_text(masked, add_nbsp_enabled=add_nbsp, keep_existing_nbsp=True)
     formatted = HTML_SUP.sub(r'^\1^', formatted)
+    formatted = formatted.replace(NBSP_ENTITY, NBSP)
     return restore_protected(formatted, spans)
 
 
@@ -81,10 +88,43 @@ def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) 
                 is_last=is_last,
                 add_nbsp=add_nbsp,
             )
+            if formatted.endswith(NBSP_ENTITY + ";"):
+                formatted = formatted[: -len(NBSP_ENTITY) - 1] + NBSP + ";"
 
         result.append(formatted)
 
     return result
+
+
+def format_asciidoc_text(
+    text: str,
+    *,
+    add_nbsp: bool = False,
+    punctuate_lists: bool = True,
+) -> str:
+    """
+    Formate le texte d'un document AsciiDoc (cf. _format_lines pour les règles
+    appliquées). Préserve STRICTEMENT les lignes vides et la présence ou non
+    du newline final.
+    """
+    # 🔒 Conserver l'information "newline final"
+    has_trailing_newline = text.endswith("\n")
+
+    result = _format_lines(
+        text.split("\n"),
+        add_nbsp=add_nbsp,
+        punctuate_lists=punctuate_lists,
+    )
+
+    output = "\n".join(result)
+
+    # 🔒 Restaurer exactement le newline final
+    if has_trailing_newline and not output.endswith("\n"):
+        output += "\n"
+    if not has_trailing_newline and output.endswith("\n"):
+        output = output.rstrip("\n")
+
+    return output
 
 
 def format_asciidoc_file(
@@ -93,41 +133,11 @@ def format_asciidoc_file(
     add_nbsp: bool = False,
     punctuate_lists: bool = True,
 ) -> None:
-    """
-    Formate un fichier AsciiDoc en place (cf. _format_lines pour les règles
-    appliquées). Préserve STRICTEMENT les lignes vides et la présence ou non
-    du newline final.
-    """
+    """Formate un fichier AsciiDoc en place (cf. format_asciidoc_text)."""
     original_text = path.read_text(encoding="utf-8")
-
-    # 🔤 Ramène toute espace insécable déjà présente en clair (U+00A0, écrite
-    # par un run précédent) à la représentation textuelle '&nbsp;' utilisée en
-    # interne par le moteur (remove_all_nbsp, lookarounds (?!&nbsp;)...) —
-    # sans ça, un second passage sur un fichier déjà formaté ne la reconnaît
-    # pas comme telle et perd l'idempotence.
-    original_text = original_text.replace(" ", "&nbsp;")
-
-    # 🔒 Conserver l'information "newline final"
-    has_trailing_newline = original_text.endswith("\n")
-
-    result = _format_lines(
-        original_text.split("\n"),
+    output = format_asciidoc_text(
+        original_text,
         add_nbsp=add_nbsp,
         punctuate_lists=punctuate_lists,
     )
-
-    output = "\n".join(result)
-
-    # 🔤 AsciiDoc n'a pas besoin de l'entité HTML '&nbsp;' (pensée pour du
-    # HTML, cf. l'adaptateur Anki) : le caractère Unicode insécable (U+00A0)
-    # est un octet UTF-8 valide, rendu correctement par Asciidoctor tel quel,
-    # et surtout lisible directement dans le texte source.
-    output = output.replace("&nbsp;", " ")
-
-    # 🔒 Restaurer exactement le newline final
-    if has_trailing_newline and not output.endswith("\n"):
-        output += "\n"
-    if not has_trailing_newline and output.endswith("\n"):
-        output = output.rstrip("\n")
-
     path.write_text(output, encoding="utf-8")

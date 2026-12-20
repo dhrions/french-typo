@@ -30,7 +30,7 @@ def punctuate_bullet_line(
     # reconnue au même titre qu'une espace normale, sinon elle survit au
     # nettoyage et se retrouve dupliquée par la ponctuation rajoutée plus bas
     # (ex: 'mot&nbsp;;' -> nettoyage incomplet -> 'mot&nbsp; ;').
-    space_or_nbsp = r'(?:[ \t]|&nbsp;)'
+    space_or_nbsp = r'(?:[ \t\u00a0]|&nbsp;)'
     line = re.sub(rf'{space_or_nbsp}*[.;]{space_or_nbsp}*$', '', line)
 
     if is_last:

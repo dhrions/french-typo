@@ -28,6 +28,7 @@ _PROTECTED_PATTERN = re.compile(
     r"""
       (?:stem|latexmath|asciimath|pass):\[(?:\\.|[^\]\\])*\]   # inline formula or passthrough
     | \+\+.+?\+\+                                              # ++passthrough++
+    | (?<![\w+])\+(?=\S)[^+\n]*?(?<=\S)\+(?![\w+])               # +literal+
     | `[^`\n]+`                                                # inline code
     | (?:xref|link|image|include|video|audio|kbd|btn|menu):{1,2}[^\s\[]*   # macro target
     | (?:https?|ftp|irc|mailto|file)://[^\s\[\]<>"]+         # bare URL

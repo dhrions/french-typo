@@ -1,6 +1,5 @@
 = French Typo
 Dhrions
-Version 1.0.0, 27/07/2026
 :sectnums:
 :toc:
 :toclevels: 3
@@ -12,7 +11,6 @@ Version 1.0.0, 27/07/2026
 image::french-typo.png[French Typo,width=300,align=center]
 
 ifdef::env-github[]
-image:https://img.shields.io/badge/version-1.0.0-blue[]
 image:https://img.shields.io/badge/license-MIT-green[]
 image:https://img.shields.io/badge/python-3.8%2B-blue[]
 endif::[]
@@ -107,7 +105,8 @@ french-typo docs/
 ----
 
 Par défaut, seules les règles typographiques hors espaces insécables sont appliquées
-(unités, ordinaux, espaces superflues…). Pour ajouter les espaces insécables :
+(unités, ordinaux, espaces superflues…), et les insécables déjà présentes sont conservées.
+Pour ajouter les espaces insécables :
 
 [source,bash]
 ----
@@ -122,7 +121,14 @@ dernier). Pour ne pas y toucher :
 french-typo --nbsp --no-list-punctuation mon_fichier.adoc
 ----
 
-Les fichiers sont modifiés *in place*.
+Les fichiers sont modifiés *in place*. Pour vérifier sans rien réécrire, `--check` liste
+les écarts (fichier, ligne, avant et après, l'insécable affichée `⍽`) et sort en 1 s'il y
+en a, pour un hook ou un job de CI :
+
+[source,bash]
+----
+french-typo --check --nbsp --no-list-punctuation docs/modules/ROOT/pages
+----
 
 ---
 
@@ -152,13 +158,14 @@ L’adaptateur AsciiDoc permet de corriger automatiquement :
 * 🔤 en ignorant les marqueurs structurels (titres `= …`, attributs `:clé: valeur`,
   chemins relatifs `./…`) et les URL, jamais touchés par les règles typographiques ;
 * 🔒 sans jamais modifier ce qui n'est pas du texte : formules (`stem:[…]`, `latexmath:[…]`),
-  cible des macros (`link:`, `xref:`, `image:`…), URL, code inline et renvois `<<…>>`. Le
-  libellé entre crochets d'un lien reste corrigé ;
+  cible des macros (`link:`, `xref:`, `image:`…), URL, code inline, passages littéraux
+  entre `+` et renvois `<<…>>`. Le libellé entre crochets d'un lien reste corrigé ;
 * 🔢 en écrivant les ordinaux en exposant AsciiDoc (`1^er^`, `2^e^`, `n^o^`), pas en HTML ;
 * 📋 en ponctuant les fins d'items de liste, sauf avec `--no-list-punctuation` ; un item
   qui se termine par `:`, `?`, `!` ou `…` garde sa ponctuation ;
 * 🈳 en écrivant le vrai caractère insécable Unicode (`U+00A0`), pas l’entité HTML
-  `&nbsp;` — celle-ci reste réservée à l’adaptateur Anki, pensé pour du HTML. Un fichier
+  `&nbsp;` — celle-ci reste réservée à l’adaptateur Anki, pensé pour du HTML. Les
+  insécables déjà présentes sont conservées, avec ou sans `--nbsp`. Un fichier
   déjà formaté par une version antérieure de l’outil (avec l’entité) est relu et
   reconnu correctement.
 

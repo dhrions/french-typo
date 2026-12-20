@@ -55,3 +55,35 @@ def test_no_list_punctuation_option(tmp_path):
 
     assert result.exit_code == 0
     assert adoc_file.read_text(encoding="utf-8") == "Intro :\n\n* item 1\n* item 2\n"
+
+
+def test_check_reports_without_rewriting(tmp_path):
+    adoc_file = tmp_path / "sample.adoc"
+    content = "Titre propre.\n\nVoir 10 KM.\n"
+    adoc_file.write_text(content, encoding="utf-8")
+
+    result = CliRunner().invoke(fix, ["--check", str(adoc_file)])
+
+    assert result.exit_code == 1
+    assert f"{adoc_file}:3" in result.output
+    assert "+ Voir 10 km." in result.output
+    assert adoc_file.read_text(encoding="utf-8") == content
+
+
+def test_check_exits_zero_on_clean_file(tmp_path):
+    adoc_file = tmp_path / "sample.adoc"
+    adoc_file.write_text("Voir 10 km.\n", encoding="utf-8")
+
+    result = CliRunner().invoke(fix, ["--check", str(adoc_file)])
+
+    assert result.exit_code == 0
+    assert result.output == ""
+
+
+def test_check_shows_nbsp_visibly(tmp_path):
+    adoc_file = tmp_path / "sample.adoc"
+    adoc_file.write_text("Pourquoi ?\n", encoding="utf-8")
+
+    result = CliRunner().invoke(fix, ["--check", "--nbsp", str(adoc_file)])
+
+    assert "+ Pourquoi⍽?" in result.output

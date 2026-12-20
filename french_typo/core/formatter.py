@@ -15,6 +15,7 @@ def format_text(
     *,
     add_nbsp_enabled: bool = False,
     format_sup_numbers_enabled: bool = True,
+    keep_existing_nbsp: bool = False,
 ) -> str:
     """
     Applique les règles typographiques françaises.
@@ -25,6 +26,10 @@ def format_text(
       (1er, 2e, n°...). Activé par défaut pour ne pas changer le comportement
       des appelants existants ; un consommateur qui expose ce choix (ex. un
       panneau de préférences) passe explicitement False pour le désactiver.
+    - keep_existing_nbsp : conserve les &nbsp; déjà présents au lieu de les
+      ramener à des espaces ordinaires. L'auteur d'une page AsciiDoc les a posés
+      exprès (« 1 000 000 », « Louis XIV ») et aucune règle ne sait les recréer ;
+      le HTML d'Anki, lui, en charrie de parasites et garde le nettoyage.
 
     Les attributs des balises HTML (`src`, `href`, `style`…) ne sont jamais modifiés : ce ne
     sont pas du texte (cf. `html_attributes`).
@@ -32,8 +37,9 @@ def format_text(
 
     text, attributes = mask_attributes(text)
 
-    text = remove_all_nbsp(text)
-    text = remove_useless_spaces(text)
+    if not keep_existing_nbsp:
+        text = remove_all_nbsp(text)
+    text = remove_useless_spaces(text, keep_nbsp=keep_existing_nbsp)
     text = normalize_units(text)
     if format_sup_numbers_enabled:
         text = format_sup_numbers(text)

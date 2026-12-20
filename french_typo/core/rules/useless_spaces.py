@@ -1,17 +1,22 @@
 import re
 
 
-def remove_useless_spaces(text: str) -> str:
+def remove_useless_spaces(text: str, *, keep_nbsp: bool = False) -> str:
     """
-    - Considère &nbsp; comme un espace sécable
+    - Considère &nbsp; comme un espace sécable, sauf si keep_nbsp : il est
+      alors conservé, et les espaces ordinaires qui le jouxtent sont absorbées
     - Réduit les espaces sécables multiples à un seul
     - Supprime les espaces sécables en début et fin de ligne
     - Supprime les espaces avant les points
     - Ne touche jamais aux retours à la ligne
     """
 
-    # 0. Normalise tous les &nbsp; en espaces simples
-    text = text.replace("&nbsp;", " ")
+    # 0. Normalise tous les &nbsp; en espaces simples, ou absorbe les espaces
+    # ordinaires qui jouxtent un &nbsp; conservé
+    if keep_nbsp:
+        text = re.sub(r"[ \t]*((?:&nbsp;)+)[ \t]*", "&nbsp;", text)
+    else:
+        text = text.replace("&nbsp;", " ")
 
     # 1. Supprime les espaces avant les points de ponctuation. Exclut le point
     # suivi d'un '/' ou d'un caractère de mot : ce n'est alors pas une fin de
