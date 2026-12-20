@@ -1,6 +1,25 @@
 # CHANGELOG
 
 
+## v1.8.1 (2026-12-20)
+
+### Other
+
+- 📝 docs(todo): record three false positives seen while checking writing-style
+  ([`91d3fde`](https://github.com/dhrions/french-typo/commit/91d3fdec86b7cf0d1f98c0fd8801ada399a0b598))
+
+### 🐛
+
+- 🐛 fix(asciidoc): leave block attributes, rule identifiers and template markers alone
+  ([`4581de3`](https://github.com/dhrions/french-typo/commit/4581de3fdb1d9f8af3b6a4f0be25da975e28ae03))
+
+- block attribute lines ([cols="1h,2,2"]) are not prose - no ordinal superscript in an attribute
+  value (:description:) - a unit followed by a hyphen and a digit is an identifier (61 L-16) - ‹ ›
+  are quotes only when spaced; ‹concept› is a template marker - multi-line list items keep their
+  indentation and are punctuated on their last line - TODO: remove the delivered items and their
+  annexes
+
+
 ## v1.8.0 (2026-12-20)
 
 ### Other
