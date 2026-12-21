@@ -7,6 +7,11 @@ punctuation rules). Each family is also usable on its own.
 
 import re
 
+# Unit symbols that take a non-breaking space after a number (« 10 cm »).
+# Shared with the Anki adapter (unit after a cloze). Longer symbols first so
+# that an alternation without a trailing boundary never stops on a prefix.
+UNIT_SYMBOLS = r'cm|km|kg|min|°C|m|g|L|h|s'
+
 
 def remove_all_nbsp(text):
     """Turn every &nbsp; of the text into an ordinary space."""
@@ -93,7 +98,7 @@ def add_unit_nbsp(text):
     """
     text = re.sub(r'(\d+)\s*(h)(\d*)', r'\1&nbsp;\2\3', text)
 
-    units = r'cm|km|m|g|kg|L|h|min|s|°C'
+    units = UNIT_SYMBOLS
     # A unit followed by a hyphen and a digit belongs to an identifier
     # (« 61 L‑16 », the rule L‑16), not to a measure.
     text = re.sub(

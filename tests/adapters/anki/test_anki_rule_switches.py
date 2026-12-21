@@ -23,7 +23,7 @@ CASES = {
     ),
     "units_enabled": (
         "{{c1::5}}min et 10 km",
-        "{{c1::5}} min et 10&nbsp;km",
+        "{{c1::5}}min et 10&nbsp;km",
         "{{c1::5}}min et 10 km",
     ),
     "ordinal_nbsp_enabled": (
@@ -85,7 +85,7 @@ def test_one_switch_off_leaves_the_other_families():
 def test_anki_specific_rules_respect_switches_after_cloze():
     text = "{{c1::a}}: {{c2::1}}% {{c3::2}}h n<sup>o</sup>{{c4::5}}"
     assert format_anki_specific_rules(text) == (
-        "{{c1::a}}&nbsp;: {{c2::1}}&nbsp;% {{c3::2}} h n<sup>o</sup>&nbsp;{{c4::5}}"
+        "{{c1::a}}&nbsp;: {{c2::1}}&nbsp;% {{c3::2}}h n<sup>o</sup>&nbsp;{{c4::5}}"
     )
     assert format_anki_specific_rules(
         text, double_punctuation=False, percent_currency=False, units=False, ordinal_nbsp=False

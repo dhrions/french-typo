@@ -1,10 +1,18 @@
 import re
 
-from french_typo.core.rules.nbsps import add_ordinal_suffix_nbsp
+from french_typo.core.rules.nbsps import UNIT_SYMBOLS, add_ordinal_suffix_nbsp
 
 _HTML_TAG_PUNCT_NO_SPACE_PATTERN = re.compile(r"(</[^>]+>)([:;!?])")
 _NBSP_AFTER_TAG_PATTERN = re.compile(r"(</(?!sup\b)[^>]+>)&nbsp;(?![:;!?])")
 _NBSP_AFTER_CLOZE_PATTERN = re.compile(r"(\}\})&nbsp;(?![:;!?%€$»])")
+# A unit after a cloze ({{c1::5}} km): the space must already be there (never
+# insert one: `{{c1::rapide}}ment` is a word, `{{c1::5}}min` the author's
+# choice), and the unit must end where a measure ends — before a space, a
+# punctuation mark, a slash (km/h), a tag or an entity — so that
+# `{{c1::Paul}} s'est` or `{{c1::5}} mois` never match.
+_CLOZE_UNIT_PATTERN = re.compile(
+    rf"(\}}\}})[ \t]+({UNIT_SYMBOLS})(?=\s|$|[.,;:!?<)/&])"
+)
 
 
 def add_nbsp_with_anki_tags(
@@ -28,7 +36,7 @@ def add_nbsp_with_anki_tags(
     if percent_currency:
         text = re.sub(r'(}})\s*([%€$])', r'\1&nbsp;\2', text)
     if units:
-        text = re.sub(r'(}})\s*([°CkmgLhmin])', r'\1&nbsp;\2', text)
+        text = _CLOZE_UNIT_PATTERN.sub(r'\1&nbsp;\2', text)
 
     # n<sup>o</sup> and HTML ordinal suffixes followed by a digit or a cloze
     if ordinal_nbsp:

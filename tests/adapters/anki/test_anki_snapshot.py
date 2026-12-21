@@ -1,8 +1,10 @@
 """Snapshot of format_anki_html on representative Anki HTML.
 
 Captured before add_nbsp was split into rule families: the split must not
-change any of these outputs. Some expected values record known quirks
-(e.g. ``{{c1::5}}min`` gains an ordinary space), kept on purpose here.
+change any of these outputs. Expected values change only with a bug fix,
+named here:
+- ``{{c1::5}}min`` no longer gains a space after the cloze (no space is
+  ever inserted after a cloze).
 """
 
 import pytest
@@ -15,7 +17,7 @@ CASES = [
     ('<b>Note</b> : texte', '<b>Note</b>&nbsp;: texte'),
     ('Il a dit « bonjour » et ‹ salut ›.', 'Il a dit «&nbsp;bonjour&nbsp;» et ‹&nbsp;salut&nbsp;›.'),
     ('{{c1::5}} km et {{c2::10}}% puis {{c3::20}} €', '{{c1::5}} km et {{c2::10}}&nbsp;% puis {{c3::20}}&nbsp;€'),
-    ('{{c1::5}}min, {{c1::chat}}s', '{{c1::5}} min, {{c1::chat}}s'),
+    ('{{c1::5}}min, {{c1::chat}}s', '{{c1::5}}min, {{c1::chat}}s'),
     ('le 1er janvier, le 2e jour, n° 5, n°{{c1::3}}', 'le 1<sup>er</sup>&nbsp;janvier, le 2<sup>e</sup>&nbsp;jour, n<sup>o</sup>&nbsp;5, n<sup>o</sup>&nbsp;{{c1::3}}'),
     ('M. Dupont et Dr Martin à St Étienne', 'M.&nbsp;Dupont et Dr&nbsp;Martin à St&nbsp;Étienne'),
     ('article 3, § 2, coef. 4, partie 1', 'article&nbsp;3, §&nbsp;2, coef.&nbsp;4, partie&nbsp;1'),
