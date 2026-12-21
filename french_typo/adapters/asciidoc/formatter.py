@@ -18,7 +18,8 @@ HTML_SUP = re.compile(r'<sup>(.*?)</sup>')
 # Asciidoctor, not by a reader: `1h` is a column spec, not an hour.
 BLOCK_ATTRIBUTES = re.compile(r'^\[[^\]]*\]\]?\s*$')
 # An attribute entry: its value goes verbatim into the HTML (`<meta>` for
-# `:description:`), where `2^e^` would show its carets.
+# `:description:`), where `2^e^` would show its carets. Times are left alone there too: a
+# value such as `:revdate: 2026-12-11 13:20` is data.
 ATTRIBUTE_ENTRY = re.compile(r'^(:[\w-]+:)(.*)$')
 LEADING_SPACES = re.compile(r'^[ \t]*')
 # The core engine spells a non-breaking space '&nbsp;' (its lookarounds rely on it);
@@ -27,7 +28,9 @@ NBSP = "\u00a0"
 NBSP_ENTITY = "&nbsp;"
 
 
-def _format_prose(line: str, *, add_nbsp: bool, superscripts: bool = True) -> str:
+def _format_prose(
+    line: str, *, add_nbsp: bool, superscripts: bool = True, times: bool = True
+) -> str:
     """Apply the core rules to a line, leaving formulas, URLs, macro targets and code alone.
 
     The leading indentation is kept: it carries the continuation of a list item, or a
@@ -42,6 +45,7 @@ def _format_prose(line: str, *, add_nbsp: bool, superscripts: bool = True) -> st
         add_nbsp_enabled=add_nbsp,
         format_sup_numbers_enabled=superscripts,
         keep_existing_nbsp=True,
+        format_times_enabled=times,
     )
     formatted = HTML_SUP.sub(r'^\1^', formatted)
     formatted = formatted.replace(NBSP_ENTITY, NBSP)
@@ -109,7 +113,9 @@ def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) 
         attribute = ATTRIBUTE_ENTRY.match(line)
         if attribute:
             name, value = attribute.groups()
-            result.append(name + _format_prose(value, add_nbsp=add_nbsp, superscripts=False)
+            result.append(name + _format_prose(
+                value, add_nbsp=add_nbsp, superscripts=False, times=False
+            )
                           if value.strip() else line)
             continue
 

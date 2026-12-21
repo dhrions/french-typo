@@ -8,6 +8,7 @@ from .nbsp_cleanup import clean_nbsp_after_comma, clean_leading_nbsp
 from .units import normalize_units
 from .numbers import format_sup_numbers
 from .useless_spaces import remove_useless_spaces
+from .times import format_times
 
 __all__ = [
     "remove_all_nbsp",
@@ -19,4 +20,5 @@ __all__ = [
     "normalize_units",
     "format_sup_numbers",
     "remove_useless_spaces",
+    "format_times",
 ]
