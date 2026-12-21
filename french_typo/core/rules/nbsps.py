@@ -142,8 +142,14 @@ def add_ordinal_suffix_nbsp(text):
     text = re.sub(r'(n<sup>o<\/sup>)(\{\{.*?\}\})', r'\1&nbsp;\2', text)
     text = re.sub(r'(n<sup>o<\/sup>)(\s*)(\d+)', r'\1&nbsp;\3', text)
 
-    # Any HTML ordinal suffix followed by a space
-    text = re.sub(r'(<sup>er<\/sup>|<sup>o<\/sup>|<sup>e<\/sup>|<sup>d<\/sup>)\s+', r'\1&nbsp;', text)
+    # Any HTML ordinal suffix followed by a space, then by the word it binds
+    # to: a word, a number, a cloze or an opening tag (« 4<sup>e</sup> <b>siècle</b> »),
+    # never a punctuation mark (« le 4<sup>e</sup> , » keeps its space).
+    text = re.sub(
+        r'(<sup>er<\/sup>|<sup>o<\/sup>|<sup>e<\/sup>|<sup>d<\/sup>)\s+(?=\w|\{\{|<[A-Za-z])',
+        r'\1&nbsp;',
+        text,
+    )
 
     return text
 
