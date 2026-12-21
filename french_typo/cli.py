@@ -2,6 +2,7 @@ import click
 from pathlib import Path
 from french_typo import __version__
 from french_typo.adapters.asciidoc.check import check_asciidoc_file
+from french_typo.adapters.asciidoc.english_terms import RULE_ID, check_english_terms
 from french_typo.adapters.asciidoc.formatter import format_asciidoc_file
 
 
@@ -21,7 +22,7 @@ from french_typo.adapters.asciidoc.formatter import format_asciidoc_file
 @click.option(
     "--check",
     is_flag=True,
-    help="Liste les écarts (fichier, ligne, avant/après) sans rien réécrire ; sort en 1 s'il y en a.",
+    help="Liste les écarts (fichier, ligne, avant/après) et les termes anglais en romain (TYP-14) sans rien réécrire ; sort en 1 s'il y en a.",
 )
 def fix(path, nbsp, no_list_punctuation, check):
     """
@@ -43,10 +44,15 @@ def fix(path, nbsp, no_list_punctuation, check):
         return
 
     discrepancies = [d for file in files for d in check_asciidoc_file(file, **options)]
-    for discrepancy in discrepancies:
-        click.echo(discrepancy.render())
-    if discrepancies:
-        click.echo(f"{len(discrepancies)} écart(s) dans {len({d.path for d in discrepancies})} fichier(s)")
+    warnings = [w for file in files for w in check_english_terms(file)]
+    findings = [*discrepancies, *warnings]
+    for finding in findings:
+        click.echo(finding.render())
+    if findings:
+        summary = f"{len(findings)} écart(s) dans {len({f.path for f in findings})} fichier(s)"
+        if warnings:
+            summary += f" (dont {len(warnings)} avertissement(s) {RULE_ID})"
+        click.echo(summary)
         raise SystemExit(1)
 
 
