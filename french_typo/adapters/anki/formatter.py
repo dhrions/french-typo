@@ -18,6 +18,7 @@ def format_anki_html(
     abbreviations_enabled: bool = True,
     digit_groups_enabled: bool = True,
     roman_numerals_enabled: bool = True,
+    apostrophes_enabled: bool = True,
 ) -> str:
     """
     Format Anki HTML content (clozes + Anki-specific rules).
@@ -26,7 +27,9 @@ def format_anki_html(
     are those of `format_text` (see its docstring) and are forwarded to it;
     the Anki-specific rules that belong to a family (nbsp after a cloze or a
     closing tag before : ; ! ?, after a cloze before % € $ or a unit, after an
-    ordinal suffix) follow the same switch.
+    ordinal suffix) follow the same switch. `apostrophes_enabled` is specific
+    to this adapter: it writes « ’ » for a straight apostrophe between two
+    letters, since Anki displays the HTML as is.
     """
     text = format_text(
         text,
@@ -44,6 +47,7 @@ def format_anki_html(
         abbreviations_enabled=abbreviations_enabled,
         digit_groups_enabled=digit_groups_enabled,
         roman_numerals_enabled=roman_numerals_enabled,
+        apostrophes_enabled=apostrophes_enabled,
     )
     text = format_anki_specific_rules(
         text,

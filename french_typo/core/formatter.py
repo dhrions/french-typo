@@ -9,6 +9,7 @@ from .rules import (
     clean_leading_nbsp,
     format_times,
     format_dates,
+    format_apostrophes,
 )
 
 
@@ -32,6 +33,7 @@ def format_text(
     digit_groups_enabled: bool = True,
     roman_numerals_enabled: bool = True,
     format_dates_enabled: bool = False,
+    apostrophes_enabled: bool = False,
 ) -> str:
     """
     Apply French typography rules.
@@ -50,6 +52,10 @@ def format_text(
       on prose, after masking the code where timestamps copied from a log live.
     - format_dates_enabled: write ISO dates as « 27/11/2026 » (see `rules.dates`). Off by
       default, for the same reason as format_times_enabled.
+    - apostrophes_enabled: turn a straight apostrophe between two letters into
+      « ’ » (see `rules.apostrophes`). Off by default: Asciidoctor does it at
+      rendering, so only the Anki adapter, whose HTML is displayed as is, turns
+      it on.
 
     Rule switches, all on by default (current behaviour); each one, set to
     False, removes exactly its family's effect:
@@ -100,6 +106,8 @@ def format_text(
         text = format_dates(text)
     if format_times_enabled:
         text = format_times(text, nbsp=add_nbsp_enabled)
+    if apostrophes_enabled:
+        text = format_apostrophes(text)
 
     if add_nbsp_enabled:
         text = add_nbsp(

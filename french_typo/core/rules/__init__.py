@@ -17,6 +17,7 @@ from .numbers import format_sup_numbers
 from .useless_spaces import remove_useless_spaces
 from .times import format_times
 from .dates import format_dates
+from .apostrophes import format_apostrophes
 
 __all__ = [
     "remove_all_nbsp",
@@ -37,4 +38,5 @@ __all__ = [
     "remove_useless_spaces",
     "format_times",
     "format_dates",
+    "format_apostrophes",
 ]

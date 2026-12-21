@@ -11,6 +11,11 @@ from french_typo.core.formatter import format_text
 
 # switch → (input, output with the switch on, output with the switch off)
 CASES = {
+    "apostrophes_enabled": (
+        "l'{{c1::amorce}}",
+        "l’{{c1::amorce}}",
+        "l'{{c1::amorce}}",
+    ),
     "double_punctuation_enabled": (
         "Capitale ? {{c1::Paris}} ! <b>Note</b>: x {{c2::y}};",
         "Capitale&nbsp;? {{c1::Paris}}&nbsp;! <b>Note</b>&nbsp;: x {{c2::y}}&nbsp;;",
