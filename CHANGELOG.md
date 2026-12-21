@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v1.9.1 (2026-12-21)
+
+### 🐛
+
+- 🐛 fix(asciidoc): add no punctuation after a list item that ends with a quoted sentence
+  ([`6bdc4a3`](https://github.com/dhrions/french-typo/commit/6bdc4a383736ed5299d13bcd07931bdde18a2aa5))
+
+
 ## v1.9.0 (2026-12-21)
 
 ### Other
