@@ -1,6 +1,22 @@
 # CHANGELOG
 
 
+## v1.13.0 (2026-12-21)
+
+### Other
+
+- 📝 docs(incidents): date the incident title as DD/MM/YYYY
+  ([`dc780eb`](https://github.com/dhrions/french-typo/commit/dc780eb7b229e205fce6db2ee22f99e768b0197a))
+
+- 📝 docs: document the apostrophe rule and close the typography coverage milestone
+  ([`3129611`](https://github.com/dhrions/french-typo/commit/3129611d9d65eb6075387fb97d342292df90f1a9))
+
+### ✨
+
+- ✨ feat(anki): write a typographic apostrophe between two letters
+  ([`f223123`](https://github.com/dhrions/french-typo/commit/f223123d59bdf009b456e992e27f4e7ee6a54cde))
+
+
 ## v1.12.0 (2026-12-21)
 
 ### Other
