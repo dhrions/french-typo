@@ -1,5 +1,6 @@
 from .nbsps import (
     remove_all_nbsp,
+    NBSP_FAMILIES,
     add_nbsp,
     add_quote_nbsp,
     add_double_punctuation_nbsp,
@@ -18,6 +19,7 @@ from .times import format_times
 
 __all__ = [
     "remove_all_nbsp",
+    "NBSP_FAMILIES",
     "add_nbsp",
     "add_quote_nbsp",
     "add_double_punctuation_nbsp",

@@ -152,17 +152,48 @@ def add_abbreviation_nbsp(text):
     return _ABBREVIATION_PATTERN.sub(r'\1&nbsp;', text)
 
 
-def add_nbsp(text):
+# Rule families in application order. The names are public: they are the
+# stems of the `<name>_enabled` switches of `format_text`.
+NBSP_FAMILIES = (
+    ("quotes", add_quote_nbsp),
+    ("double_punctuation", add_double_punctuation_nbsp),
+    ("math_signs", add_math_sign_nbsp),
+    ("numbered_references", add_numbered_reference_nbsp),
+    ("units", add_unit_nbsp),
+    ("percent_currency", add_percent_currency_nbsp),
+    ("ordinal_nbsp", add_ordinal_suffix_nbsp),
+    ("abbreviations", add_abbreviation_nbsp),
+)
+
+
+def add_nbsp(
+    text,
+    *,
+    quotes=True,
+    double_punctuation=True,
+    math_signs=True,
+    numbered_references=True,
+    units=True,
+    percent_currency=True,
+    ordinal_nbsp=True,
+    abbreviations=True,
+):
     """
     Add non-breaking spaces following French typography, family by family,
-    in a fixed order.
+    in the fixed order of `NBSP_FAMILIES`. Each keyword switches one family
+    off when False; all are on by default.
     """
-    text = add_quote_nbsp(text)
-    text = add_double_punctuation_nbsp(text)
-    text = add_math_sign_nbsp(text)
-    text = add_numbered_reference_nbsp(text)
-    text = add_unit_nbsp(text)
-    text = add_percent_currency_nbsp(text)
-    text = add_ordinal_suffix_nbsp(text)
-    text = add_abbreviation_nbsp(text)
+    enabled = {
+        "quotes": quotes,
+        "double_punctuation": double_punctuation,
+        "math_signs": math_signs,
+        "numbered_references": numbered_references,
+        "units": units,
+        "percent_currency": percent_currency,
+        "ordinal_nbsp": ordinal_nbsp,
+        "abbreviations": abbreviations,
+    }
+    for name, rule in NBSP_FAMILIES:
+        if enabled[name]:
+            text = rule(text)
     return text

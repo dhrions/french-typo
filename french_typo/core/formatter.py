@@ -18,41 +18,88 @@ def format_text(
     format_sup_numbers_enabled: bool = True,
     keep_existing_nbsp: bool = False,
     format_times_enabled: bool = False,
+    useless_spaces_enabled: bool = True,
+    unit_normalization_enabled: bool = True,
+    quotes_enabled: bool = True,
+    double_punctuation_enabled: bool = True,
+    math_signs_enabled: bool = True,
+    numbered_references_enabled: bool = True,
+    units_enabled: bool = True,
+    percent_currency_enabled: bool = True,
+    ordinal_nbsp_enabled: bool = True,
+    abbreviations_enabled: bool = True,
 ) -> str:
     """
-    Applique les règles typographiques françaises.
+    Apply French typography rules.
 
-    Paramètres :
-    - add_nbsp_enabled : ajoute les espaces insécables (&nbsp;)
-    - format_sup_numbers_enabled : formate les ordinaux et n° en exposant
-      (1er, 2e, n°...). Activé par défaut pour ne pas changer le comportement
-      des appelants existants ; un consommateur qui expose ce choix (ex. un
-      panneau de préférences) passe explicitement False pour le désactiver.
-    - keep_existing_nbsp : conserve les &nbsp; déjà présents au lieu de les
-      ramener à des espaces ordinaires. L'auteur d'une page AsciiDoc les a posés
-      exprès (« 1 000 000 », « Louis XIV ») et aucune règle ne sait les recréer ;
-      le HTML d'Anki, lui, en charrie de parasites et garde le nettoyage.
-    - format_times_enabled : écrit les heures en « 13 h 20 » (TYP-16 de writing-style,
-      cf. `rules.times`). Désactivé par défaut : seul l'adaptateur AsciiDoc l'active, sur la
-      prose, après avoir masqué le code où vivent les horodatages copiés d'un journal.
+    Parameters:
+    - add_nbsp_enabled: add non-breaking spaces (&nbsp;). Master switch of the
+      nbsp families below, which act only when it is True.
+    - format_sup_numbers_enabled: put ordinals and n° in superscript (1er, 2e,
+      n°...). On by default so existing callers keep their behaviour; a
+      consumer exposing the choice (e.g. a preferences panel) passes False.
+    - keep_existing_nbsp: keep the &nbsp; already present instead of turning
+      them into ordinary spaces. The author of an AsciiDoc page put them on
+      purpose (« 1 000 000 », « Louis XIV ») and no rule can recreate them;
+      Anki HTML carries stray ones and keeps the cleanup.
+    - format_times_enabled: write times as « 13 h 20 » (TYP-16 of writing-style,
+      see `rules.times`). Off by default: only the AsciiDoc adapter turns it on,
+      on prose, after masking the code where timestamps copied from a log live.
 
-    Les attributs des balises HTML (`src`, `href`, `style`…) ne sont jamais modifiés : ce ne
-    sont pas du texte (cf. `html_attributes`).
+    Rule switches, all on by default (current behaviour); each one, set to
+    False, removes exactly its family's effect:
+    - useless_spaces_enabled: collapse repeated spaces, trim them at line
+      start and end, drop the space before a full stop (`rules.useless_spaces`).
+    - unit_normalization_enabled: normalise unit spellings (KM, Kms → km;
+      KG/m3 → kg/m³) (`rules.units`). Independent of add_nbsp_enabled.
+
+    nbsp families (only with add_nbsp_enabled; see `rules.nbsps.NBSP_FAMILIES`):
+    - quotes_enabled: inside « » and spaced ‹ ›.
+    - double_punctuation_enabled: before ? ! : ; (not in "?!" nor "? !").
+    - math_signs_enabled: after an isolated ± or = (not after an AsciiDoc
+      heading marker).
+    - numbered_references_enabled: « article 3 », « coef. 2 », « partie 1 », « § 2 ».
+    - units_enabled: between a number and its unit, hours included
+      (« 10 cm », « 2 h »).
+    - percent_currency_enabled: before %, € and $ (« 10 % », « 50 € »).
+    - ordinal_nbsp_enabled: after a superscript ordinal suffix
+      (1<sup>er</sup>&nbsp;janvier, n<sup>o</sup>&nbsp;5). Independent of
+      format_sup_numbers_enabled, which creates the superscripts.
+    - abbreviations_enabled: after usual abbreviations (« M. Dupont », « Dr Martin »).
+
+    The cleanups that follow the nbsp rules (no nbsp after a comma nor at the
+    start of a line) always run with add_nbsp_enabled: they are safeguards,
+    not choices.
+
+    HTML tag attributes (`src`, `href`, `style`…) are never modified: they are
+    not text (see `html_attributes`).
     """
 
     text, attributes = mask_attributes(text)
 
     if not keep_existing_nbsp:
         text = remove_all_nbsp(text)
-    text = remove_useless_spaces(text, keep_nbsp=keep_existing_nbsp)
-    text = normalize_units(text)
+    if useless_spaces_enabled:
+        text = remove_useless_spaces(text, keep_nbsp=keep_existing_nbsp)
+    if unit_normalization_enabled:
+        text = normalize_units(text)
     if format_sup_numbers_enabled:
         text = format_sup_numbers(text)
     if format_times_enabled:
         text = format_times(text, nbsp=add_nbsp_enabled)
 
     if add_nbsp_enabled:
-        text = add_nbsp(text)
+        text = add_nbsp(
+            text,
+            quotes=quotes_enabled,
+            double_punctuation=double_punctuation_enabled,
+            math_signs=math_signs_enabled,
+            numbered_references=numbered_references_enabled,
+            units=units_enabled,
+            percent_currency=percent_currency_enabled,
+            ordinal_nbsp=ordinal_nbsp_enabled,
+            abbreviations=abbreviations_enabled,
+        )
         text = clean_nbsp_after_comma(text)
         text = clean_leading_nbsp(text)
 
