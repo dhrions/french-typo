@@ -8,6 +8,7 @@ def punctuate_bullet_line(
     *,
     is_last: bool,
     add_nbsp: bool = False,
+    sentence: bool = False,
 ) -> str:
     """
     Ajoute la ponctuation correcte à une ligne de liste AsciiDoc :
@@ -19,7 +20,7 @@ def punctuate_bullet_line(
     if not BULLET_LINE.match(line):
         return line
 
-    return punctuate_item_end(line, is_last=is_last, add_nbsp=add_nbsp)
+    return punctuate_item_end(line, is_last=is_last, add_nbsp=add_nbsp, sentence=sentence)
 
 
 def punctuate_item_end(
@@ -27,6 +28,7 @@ def punctuate_item_end(
     *,
     is_last: bool,
     add_nbsp: bool = False,
+    sentence: bool = False,
 ) -> str:
     """Ponctue la dernière ligne d'un item, qu'elle soit la ligne de puce ou une ligne
     de continuation (item écrit sur plusieurs lignes)."""
@@ -35,6 +37,13 @@ def punctuate_item_end(
     # 'possibilité ?.' (notes-videos, 2026-11-01).
     if re.search(r'[:?!…](?:[ \t]|&nbsp;)*$', line):
         return line
+
+    # A complete sentence ends with '.', even before the last item (LIS-16): `sentence`
+    # says the item opens on an uppercase letter. Its existing period is kept; a lowercase
+    # fragment ending with '.' still gets ';'. Each item is judged on its own, as LIS-16
+    # and writing-style's check_lists.py judge it.
+    if sentence and not is_last and re.search(r'[^.]\.[ \t]*$', line):
+        return line.rstrip(" \t")
 
     # Supprimer toute ponctuation finale existante. Cette fonction tourne
     # après add_nbsp() : une espace déjà normalisée en '&nbsp;' doit être

@@ -4,6 +4,11 @@ import re
 from french_typo.core.formatter import format_text
 from french_typo.adapters.asciidoc.protected import mask_protected, restore_protected
 from french_typo.adapters.asciidoc.rules import punctuate_bullet_line, punctuate_item_end
+from french_typo.adapters.asciidoc.list_templates import (
+    is_navigation_file,
+    is_sentence_item,
+    template_item_lines,
+)
 
 IGNORED_PREFIXES = ("//",)
 BULLET_START = re.compile(r'^\*\s+')
@@ -52,6 +57,12 @@ def _format_prose(
     return indent + restore_protected(formatted, spans)
 
 
+# A nested item ("** x", "- x", ". x") or the delimiter of an example, sidebar, quote or
+# open block, or of a table, ends the text of the item above it: punctuating it as that
+# item's last line gave "====." and replaced the period of a nested item.
+ITEM_BOUNDARY = re.compile(r'^(?:(?:\*+|-|\.+)\s|(?:={4,}|\*{4,}|_{4,}|--|\|===)$)')
+
+
 def _item_end(lines: list, start: int) -> int:
     """Index of the last line of the list item that starts at `start`: continuation
     lines run until a blank line, the next item, a block delimiter or a `+` join."""
@@ -61,7 +72,7 @@ def _item_end(lines: list, start: int) -> int:
         if (
             following in ("", "+")
             or following in VERBATIM_DELIMITERS
-            or BULLET_START.match(following)
+            or ITEM_BOUNDARY.match(following)
         ):
             break
         end += 1
@@ -86,6 +97,8 @@ def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) 
     open_delimiter = None
     # Line index -> is_last, for the last line of an item written over several lines.
     pending_item_ends = {}
+    # Lists with a fixed template keep their items as written (LIS-21).
+    template_items = template_item_lines(lines) if punctuate_lists else frozenset()
 
     for i, line in enumerate(lines):
         # Ligne vide → conservée telle quelle
@@ -132,17 +145,22 @@ def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) 
         formatted = _format_prose(line, add_nbsp=add_nbsp)
 
         # 2. Règles spécifiques aux listes AsciiDoc
-        if punctuate_lists and BULLET_START.match(formatted):
+        if punctuate_lists and BULLET_START.match(formatted) and i not in template_items:
             end = _item_end(lines, i)
             after_item = lines[end + 1] if end + 1 < len(lines) else ""
             is_last = not BULLET_START.match(after_item.lstrip())
+            # A complete sentence keeps its period before the last item (LIS-16).
+            sentence = is_sentence_item(line)
             if end == i:
-                formatted = punctuate_bullet_line(formatted, is_last=is_last, add_nbsp=add_nbsp)
+                formatted = punctuate_bullet_line(
+                    formatted, is_last=is_last, add_nbsp=add_nbsp, sentence=sentence
+                )
             else:
-                pending_item_ends[end] = is_last
+                pending_item_ends[end] = (is_last, sentence)
         elif punctuate_lists and i in pending_item_ends:
+            is_last, sentence = pending_item_ends.pop(i)
             formatted = punctuate_item_end(
-                formatted, is_last=pending_item_ends.pop(i), add_nbsp=add_nbsp
+                formatted, is_last=is_last, add_nbsp=add_nbsp, sentence=sentence
             )
         if formatted.endswith(NBSP_ENTITY + ";"):
             formatted = formatted[: -len(NBSP_ENTITY) - 1] + NBSP + ";"
@@ -194,6 +212,7 @@ def format_asciidoc_file(
     output = format_asciidoc_text(
         original_text,
         add_nbsp=add_nbsp,
-        punctuate_lists=punctuate_lists,
+        # A navigation file is a menu, not an enumeration.
+        punctuate_lists=punctuate_lists and not is_navigation_file(path),
     )
     path.write_text(output, encoding="utf-8")
