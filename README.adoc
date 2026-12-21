@@ -36,27 +36,31 @@ french-typo docs/
 == 📐 Règles appliquées
 
 Règles typographiques françaises usuelles, conformes au
-link:https://les-unpertinents.fr/Manuscrits/Lexique%20des%20r%C3%A8gles%20typographiques%20en%20usage%20%C3%A0%20l%27Imprimerie%20nationale2.pdf[lexique de l’Imprimerie nationale] :
+link:https://les-unpertinents.fr/Manuscrits/Lexique%20des%20r%C3%A8gles%20typographiques%20en%20usage%20%C3%A0%20l%27Imprimerie%20nationale2.pdf[lexique de l’Imprimerie nationale].
 
-* 📏 espaces insécables avant les ponctuations doubles (`: ; ? ! % €`),
-* 🔠 normalisation des unités (`KM` → `km`, `KG` → `kg`, etc.),
-* 🔢 formatage des ordinaux (`1er` → `1<sup>er</sup>`, `n°4` → `n<sup>o</sup>4`),
-* ✂️ suppression des espaces multiples,
-* 🔤 gestion des guillemets français doubles et simples (« » et ‹ ›),
-* 👤 espaces insécables après les abréviations usuelles (`M. Dupont`, `Dr Martin`, `St Étienne`),
-* 🔢 espaces insécables entre les groupes de chiffres (`1 000 000`),
-* 🏛️ espace insécable avant un chiffre romain (`Louis XIV`, `chapitre III`).
+L'outil en applique [.underline]#8 **règles**# :
+
+* 📏 des **espaces insécables** avant les ponctuations doubles (`: ; ? ! % €`) ;
+* 🔠 la **normalisation des unités** (`KM` → `km`, `KG` → `kg`, etc.) ;
+* 🔢 le **formatage des ordinaux** (`1er` → `1<sup>er</sup>`, `n°4` → `n<sup>o</sup>4`) ;
+* ✂️ la **suppression des espaces multiples** ;
+* 🔤 la **gestion des guillemets** français doubles et simples (« » et ‹ ›) ;
+* 👤 des espaces insécables après les **abréviations** usuelles (`M. Dupont`, `Dr Martin`, `St Étienne`) ;
+* 🔢 des espaces insécables entre les **groupes de chiffres** (`1 000 000`) ;
+* 🏛️ une espace insécable avant un **chiffre romain** (`Louis XIV`, `chapitre III`).
 
 ---
 
 == ✨ Fonctionnalités
 
-* ✅ Moteur typographique indépendant (sans dépendance UI)
-* ✅ API Python simple et stable
-* ✅ Interface en ligne de commande
-* ✅ Support d’AsciiDoc
-* ✅ Intégration Anki (HTML + cloze)
-* ✅ Tests unitaires couvrant le core
+Le projet offre [.underline]#6 **fonctionnalités**# :
+
+* ✅ un **moteur typographique** indépendant, sans dépendance d'interface ;
+* ✅ une **API Python** simple et stable ;
+* ✅ une **interface en ligne de commande** ;
+* ✅ la prise en charge d’**AsciiDoc** ;
+* ✅ l'**intégration Anki** (HTML et trous) ;
+* ✅ des **tests unitaires** qui couvrent le moteur.
 
 ---
 
@@ -95,7 +99,7 @@ Chaque règle se coupe par un interrupteur `*_enabled`, tous actifs par défaut.
 format_text(text, add_nbsp_enabled=True, quotes_enabled=False, digit_groups_enabled=False)
 ----
 
-Les 14 interrupteurs sont [.underline]#2 groupes# :
+Les 14 **interrupteurs** forment [.underline]#2 groupes# :
 
 * **hors espaces insécables** : `format_sup_numbers_enabled`, `useless_spaces_enabled`, `unit_normalization_enabled` ;
 * **espaces insécables**, qui n'agissent qu'avec `add_nbsp_enabled` : `quotes_enabled`, `double_punctuation_enabled`, `math_signs_enabled`, `numbered_references_enabled`, `digit_groups_enabled`, `roman_numerals_enabled`, `units_enabled`, `percent_currency_enabled`, `ordinal_nbsp_enabled`, `abbreviations_enabled`.
@@ -210,11 +214,11 @@ Les noms acceptés sont les 14 de ce tableau :
 === Anki
 
 Le moteur expose un adaptateur Anki (`french_typo.adapters.anki`) qui applique la typographie au
-HTML des champs de notes :
+HTML des champs de notes. Il a [.underline]#3 **particularités**# :
 
-* 🔤 gestion des cloze (`{{c1::...}}`) et du HTML ;
-* 🚫 attributs des balises HTML (`src`, `href`, `style`…) jamais modifiés : ce ne sont pas du texte ;
-* 📝 espaces insécables adaptés au rendu Anki.
+* 🔤 la **gestion des trous** (`{{c1::...}}`) et du HTML ;
+* 🚫 les **attributs des balises** HTML (`src`, `href`, `style`…) jamais modifiés, puisque ce ne sont pas du texte ;
+* 📝 des **espaces insécables** adaptés au rendu Anki.
 
 L’add-on Anki qui consomme cet adaptateur vit dans un dépôt séparé :
 link:https://github.com/dhrions/anki-french-typo[anki-french-typo].
@@ -223,30 +227,30 @@ link:https://github.com/dhrions/anki-french-typo[anki-french-typo].
 
 === AsciiDoc
 
-L’adaptateur AsciiDoc permet de corriger automatiquement :
+L’adaptateur AsciiDoc corrige automatiquement le texte, selon [.underline]#11 **principes**# :
 
-* 📄 les paragraphes standards ;
-* 🚫 en ignorant les blocs littéraux, de code et de formule (`----`, `....`, `++++`) ;
-* 🚫 en ignorant les commentaires (`//`) ;
-* 🔤 en ignorant les marqueurs structurels (titres `= …`, noms d'attributs `:clé:`, lignes
+* 📄 il corrige les **paragraphes** standards ;
+* 🚫 en ignorant les **blocs** littéraux, de code et de formule (`----`, `....`, `++++`) ;
+* 🚫 en ignorant les **commentaires** (`//`) ;
+* 🔤 en ignorant les **marqueurs structurels** (titres `= …`, noms d'attributs `:clé:`, lignes
   d'attributs de bloc `[cols="1h,2"]`, chemins relatifs `./…`) et les URL, jamais touchés
   par les règles typographiques ; la valeur d'un attribut est corrigée, sans exposant
   d'ordinal, puisqu'elle part telle quelle dans le HTML ;
-* 🔒 sans jamais modifier ce qui n'est pas du texte : formules (`stem:[…]`, `latexmath:[…]`),
+* 🔒 sans jamais modifier ce qui **n'est pas du texte** : formules (`stem:[…]`, `latexmath:[…]`),
   cible des macros (`link:`, `xref:`, `image:`…), URL, code inline, passages littéraux
   entre `+` et renvois `<<…>>`. Le libellé entre crochets d'un lien reste corrigé ;
-* 🔢 en écrivant les ordinaux en exposant AsciiDoc (`1^er^`, `2^e^`, `n^o^`), pas en HTML ;
-* 📋 en ponctuant les fins d'items de liste, sauf avec `--no-list-punctuation` ; un item
+* 🔢 en écrivant les **ordinaux** en exposant AsciiDoc (`1^er^`, `2^e^`, `n^o^`), pas en HTML ;
+* 📋 en **ponctuant les fins d'items** de liste, sauf avec `--no-list-punctuation` ; un item
   qui se termine par `:`, `?`, `!` ou `…` garde sa ponctuation, et un item écrit sur
   plusieurs lignes est ponctué à sa dernière ligne, le retrait des lignes de suite gardé ;
-* 📐 sans ponctuer les listes à gabarit fixe (sections « Renvois », « Points ouverts » et
+* 📐 sans ponctuer les **listes à gabarit fixe** (sections « Renvois », « Points ouverts » et
   « Sources », entrées sous un titre daté, libellés en gras répétés, tableaux, `nav.adoc`) ;
   un item qui ne commence pas par une minuscule garde son point ;
-* 🕐 en écrivant les heures lues dans une phrase « 13 h 20 » (`13:20`, `13h20`, `08:00`
+* 🕐 en écrivant les **heures** lues dans une phrase « 13 h 20 » (`13:20`, `13h20`, `08:00`
   réécrits), hors code, attributs, ratios et horodatages collés à une date ;
-* 🔣 en ne prenant `‹ ›` pour des guillemets que s'ils sont espacés : collés au mot
+* 🔣 en ne prenant `‹ ›` pour des **guillemets** que s'ils sont espacés : collés au mot
   (`‹concept›`), ce sont des repères de gabarit, laissés tels quels ;
-* 🈳 en écrivant le vrai caractère insécable Unicode (`U+00A0`), pas l’entité HTML
+* 🈳 en écrivant le vrai **caractère insécable** Unicode (`U+00A0`), pas l’entité HTML
   `&nbsp;` — celle-ci reste réservée à l’adaptateur Anki, pensé pour du HTML. Les
   insécables déjà présentes sont conservées, avec ou sans `--nbsp`. Un fichier
   déjà formaté par une version antérieure de l’outil (avec l’entité) est relu et
@@ -296,10 +300,12 @@ pytest
 
 == 💭 Philosophie du projet
 
+Le projet suit [.underline]#4 **principes**# :
+
 * 🧱 séparation stricte entre **moteur** et **interfaces** ;
-* 🎯 API simple, explicite, testée ;
-* 🪶 aucune dépendance lourde dans le core ;
-* 🔮 extensible vers d’autres formats (Markdown, LaTeX, etc.).
+* 🎯 une **API** simple, explicite, testée ;
+* 🪶 aucune **dépendance lourde** dans le moteur ;
+* 🔮 une **extension** possible vers d’autres formats (Markdown).
 
 ---
 

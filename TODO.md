@@ -6,4 +6,4 @@ Backlog technique du dépôt (voir `conventions-suivi-taches.adoc` de `repos-met
 
 ### 📝 Documentation
 
-- [ ] Mettre les listes du README et de `usage.adoc` aux règles de `writing-style` : amorce qui annonce le nombre d'items (LIS‑4), élément-clé en gras (LIS‑19) ; `writing-style/scripts/check_rules.py` les relève
+- [ ] Lever les avertissements RED‑2 (paragraphes de 3 à 5 lignes) et RED‑9 (sigles UI, HTML, URL, API, TODO, MIT employés avant leur développement) du README et de `usage.adoc` ; `writing-style/scripts/check_rules.py` les relève
