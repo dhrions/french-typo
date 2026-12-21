@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import difflib
 from dataclasses import dataclass
+from collections.abc import Mapping
 from pathlib import Path
 
 from french_typo.adapters.asciidoc.formatter import format_asciidoc_text
@@ -35,12 +36,15 @@ def check_asciidoc_file(
     *,
     add_nbsp: bool = False,
     punctuate_lists: bool = True,
+    switches: Mapping[str, bool] | None = None,
 ) -> list[Discrepancy]:
     """Return one discrepancy per source line the formatter would change or remove."""
     original = path.read_text(encoding="utf-8")
     # A navigation file is a menu, not an enumeration: its lists are never punctuated.
     punctuate_lists = punctuate_lists and not is_navigation_file(path)
-    formatted = format_asciidoc_text(original, add_nbsp=add_nbsp, punctuate_lists=punctuate_lists)
+    formatted = format_asciidoc_text(
+        original, add_nbsp=add_nbsp, punctuate_lists=punctuate_lists, switches=switches
+    )
     old_lines = original.split("\n")
     new_lines = formatted.split("\n")
 

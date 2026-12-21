@@ -4,6 +4,7 @@ from french_typo import __version__
 from french_typo.adapters.asciidoc.check import check_asciidoc_file
 from french_typo.adapters.asciidoc.english_terms import RULE_ID, check_english_terms
 from french_typo.adapters.asciidoc.formatter import format_asciidoc_file
+from french_typo.adapters.asciidoc.switches import DISABLE_NAMES, disabled_switches
 
 
 @click.command()
@@ -20,11 +21,20 @@ from french_typo.adapters.asciidoc.formatter import format_asciidoc_file
     help="Ne touche pas à la ponctuation des fins d'items de liste (';' et '.').",
 )
 @click.option(
+    "--disable",
+    "disabled",
+    multiple=True,
+    type=click.Choice(sorted(DISABLE_NAMES)),
+    help="Désactive une règle (répétable) : "
+    + ", ".join(sorted(DISABLE_NAMES))
+    + ". Les règles d'espaces insécables n'agissent qu'avec --nbsp.",
+)
+@click.option(
     "--check",
     is_flag=True,
     help="Liste les écarts (fichier, ligne, avant/après) et les termes anglais en romain (TYP-14) sans rien réécrire ; sort en 1 s'il y en a.",
 )
-def fix(path, nbsp, no_list_punctuation, check):
+def fix(path, nbsp, no_list_punctuation, disabled, check):
     """
     Corrige la typographie française des fichiers AsciiDoc.
     """
@@ -37,7 +47,11 @@ def fix(path, nbsp, no_list_punctuation, check):
     else:
         raise click.BadParameter("❌ Chemin invalide")
 
-    options = {"add_nbsp": nbsp, "punctuate_lists": not no_list_punctuation}
+    options = {
+        "add_nbsp": nbsp,
+        "punctuate_lists": not no_list_punctuation,
+        "switches": disabled_switches(disabled),
+    }
     if not check:
         for file in files:
             format_asciidoc_file(file, **options)

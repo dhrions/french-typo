@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+from typing import Mapping, Optional
 
 from french_typo.core.formatter import format_text
 from french_typo.adapters.asciidoc.protected import mask_protected, restore_protected
@@ -34,13 +35,22 @@ NBSP_ENTITY = "&nbsp;"
 
 
 def _format_prose(
-    line: str, *, add_nbsp: bool, superscripts: bool = True, times: bool = True
+    line: str,
+    *,
+    add_nbsp: bool,
+    superscripts: bool = True,
+    times: bool = True,
+    switches: Optional[Mapping[str, bool]] = None,
 ) -> str:
     """Apply the core rules to a line, leaving formulas, URLs, macro targets and code alone.
 
     The leading indentation is kept: it carries the continuation of a list item, or a
-    literal paragraph.
+    literal paragraph. `switches` are `format_text` keywords (`quotes_enabled=False`...);
+    a rule this function already turns off for the line stays off.
     """
+    switches = dict(switches or {})
+    superscripts = superscripts and switches.pop("format_sup_numbers_enabled", True)
+    times = times and switches.pop("format_times_enabled", True)
     indent = LEADING_SPACES.match(line).group(0)
     masked, spans = mask_protected(line[len(indent):])
     # The conversion happens after masking, so inline code such as `&nbsp;` is never touched.
@@ -51,6 +61,7 @@ def _format_prose(
         format_sup_numbers_enabled=superscripts,
         keep_existing_nbsp=True,
         format_times_enabled=times,
+        **switches,
     )
     formatted = HTML_SUP.sub(r'^\1^', formatted)
     formatted = formatted.replace(NBSP_ENTITY, NBSP)
@@ -79,7 +90,13 @@ def _item_end(lines: list, start: int) -> int:
     return end
 
 
-def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) -> list:
+def _format_lines(
+    lines: list,
+    *,
+    add_nbsp: bool,
+    punctuate_lists: bool = True,
+    switches: Optional[Mapping[str, bool]] = None,
+) -> list:
     """
     Applique aux lignes d'un document AsciiDoc :
     - les règles typographiques générales (core)
@@ -127,7 +144,7 @@ def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) 
         if attribute:
             name, value = attribute.groups()
             result.append(name + _format_prose(
-                value, add_nbsp=add_nbsp, superscripts=False, times=False
+                value, add_nbsp=add_nbsp, superscripts=False, times=False, switches=switches
             )
                           if value.strip() else line)
             continue
@@ -136,13 +153,13 @@ def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) 
 
         # 🔹 Règle : ligne introductive avant une liste
         if INTRO_LINE.match(line) and BULLET_START.match(next_line):
-            formatted = _format_prose(line, add_nbsp=add_nbsp)
+            formatted = _format_prose(line, add_nbsp=add_nbsp, switches=switches)
             result.append(formatted)
             result.append("")
             continue
 
         # 1. Typographie générale
-        formatted = _format_prose(line, add_nbsp=add_nbsp)
+        formatted = _format_prose(line, add_nbsp=add_nbsp, switches=switches)
 
         # 2. Règles spécifiques aux listes AsciiDoc
         if punctuate_lists and BULLET_START.match(formatted) and i not in template_items:
@@ -175,11 +192,13 @@ def format_asciidoc_text(
     *,
     add_nbsp: bool = False,
     punctuate_lists: bool = True,
+    switches: Optional[Mapping[str, bool]] = None,
 ) -> str:
     """
     Formate le texte d'un document AsciiDoc (cf. _format_lines pour les règles
     appliquées). Préserve STRICTEMENT les lignes vides et la présence ou non
-    du newline final.
+    du newline final. `switches` : mots-clés de `format_text` à passer tels quels
+    (`quotes_enabled=False`...), cf. `switches.py`.
     """
     # 🔒 Conserver l'information "newline final"
     has_trailing_newline = text.endswith("\n")
@@ -188,6 +207,7 @@ def format_asciidoc_text(
         text.split("\n"),
         add_nbsp=add_nbsp,
         punctuate_lists=punctuate_lists,
+        switches=switches,
     )
 
     output = "\n".join(result)
@@ -206,6 +226,7 @@ def format_asciidoc_file(
     *,
     add_nbsp: bool = False,
     punctuate_lists: bool = True,
+    switches: Optional[Mapping[str, bool]] = None,
 ) -> None:
     """Formate un fichier AsciiDoc en place (cf. format_asciidoc_text)."""
     original_text = path.read_text(encoding="utf-8")
@@ -214,5 +235,6 @@ def format_asciidoc_file(
         add_nbsp=add_nbsp,
         # A navigation file is a menu, not an enumeration.
         punctuate_lists=punctuate_lists and not is_navigation_file(path),
+        switches=switches,
     )
     path.write_text(output, encoding="utf-8")
