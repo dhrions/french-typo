@@ -10,8 +10,12 @@ _NBSP_AFTER_CLOZE_PATTERN = re.compile(r"(\}\})&nbsp;(?![:;!?%€$»])")
 # choice), and the unit must end where a measure ends — before a space, a
 # punctuation mark, a slash (km/h), a tag or an entity — so that
 # `{{c1::Paul}} s'est` or `{{c1::5}} mois` never match.
-_CLOZE_UNIT_PATTERN = re.compile(
-    rf"(\}}\}})[ \t]+({UNIT_SYMBOLS})(?=\s|$|[.,;:!?<)/&])"
+_UNIT_END = r"(?=\s|$|[.,;:!?<)/&])"
+_CLOZE_UNIT_PATTERN = re.compile(rf"(\}}\}})[ \t]+({UNIT_SYMBOLS}){_UNIT_END}")
+# With the units family on, the nbsp that _CLOZE_UNIT_PATTERN puts between a
+# cloze and its unit is legitimate and must survive the cleanup.
+_NBSP_AFTER_CLOZE_KEEP_UNIT_PATTERN = re.compile(
+    rf"(\}}\}})&nbsp;(?![:;!?%€$»]|(?:{UNIT_SYMBOLS}){_UNIT_END})"
 )
 
 
@@ -66,13 +70,16 @@ def clean_nbsp_after_html_tags(text: str) -> str:
     return _NBSP_AFTER_TAG_PATTERN.sub(r"\1 ", text)
 
 
-def clean_nbsp_after_cloze(text: str) -> str:
+def clean_nbsp_after_cloze(text: str, *, units: bool = True) -> str:
     """
-    Supprime les espaces insécables mal placés après les balises de cloze `}}`.
+    Turn back into an ordinary space a misplaced nbsp after a cloze `}}`.
 
-    Les nbsp après }} sont conservés uniquement s'ils précèdent une ponctuation.
+    A nbsp after }} is kept only before a double punctuation mark, %, €, $,
+    a closing quote, or — when the units family is on — a unit symbol
+    (« {{c1::5}}&nbsp;km »).
     """
-    return _NBSP_AFTER_CLOZE_PATTERN.sub(r"\1 ", text)
+    pattern = _NBSP_AFTER_CLOZE_KEEP_UNIT_PATTERN if units else _NBSP_AFTER_CLOZE_PATTERN
+    return pattern.sub(r"\1 ", text)
 
 
 def remove_multiple_nbsps(text: str) -> str:
@@ -105,5 +112,5 @@ def format_anki_specific_rules(
         text = nbsp_before_punctuation_after_tag(text)
     text = remove_multiple_nbsps(text)
     text = clean_nbsp_after_html_tags(text)
-    text = clean_nbsp_after_cloze(text)
+    text = clean_nbsp_after_cloze(text, units=units)
     return text
