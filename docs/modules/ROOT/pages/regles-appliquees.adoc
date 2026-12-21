@@ -95,9 +95,9 @@ La colonne « Où et comment » dit l'adaptateur (AsciiDoc, Anki) et, pour une
 |un mot entré dans l'usage, un nom propre et un acronyme sont exemptés, et un outil ne sait pas les distinguer d'un terme à mettre en italique
 
 |une date lue dans une phrase s'écrit JJ/MM/AAAA
-|prévue
-|AsciiDoc : une date au format de la norme 8601 de l'Organisation internationale de normalisation (ISO) se réécrira, une date en toutes lettres se signalera
-|suivi au `TODO.md`, la conversion d'une date en toutes lettres étant ambiguë (« le 1^er^ mai », une date sans année)
+|réécrite
+|AsciiDoc seul, sans `--nbsp` (`--disable dates`) : une date au format de la norme 8601 de l'Organisation internationale de normalisation (ISO) se réécrit (`2026-11-27` devient `27/11/2026`) ; une date en toutes lettres (« le 27 novembre 2026 ») est signalée par `--check` seul, jamais réécrite
+|Anki est exclu, comme pour l'heure ; une date ISO collée à un nom de fichier, un chemin ou un identifiant (`incident-2026-12-21.adoc`, `2026-12-11T13:20`), suivie d'une heure, entre guillemets, en tête d'un titre d'entrée de journal ou dans la valeur d'un attribut reste telle quelle ; la conversion d'une date en toutes lettres est ambiguë (« le 1^er^ mai », une date sans année), et le titre d'un texte de loi (« l'arrêté du 31 août 2021 ») n'est pas signalé
 
 |une heure lue dans une phrase s'écrit « 13 h 20 »
 |réécrite
@@ -136,4 +136,4 @@ French Typo ponctue les listes d'un fichier AsciiDoc, sauf avec `--no-list-punct
 
 == 🧮 Le compte
 
-Sur 20 règles, 14 sont réécrites (les 13 premières du tableau et celle de l'heure), 1 est signalée (le terme anglais), 3 sont hors outil (la citation étrangère, le mot décisif et le nom technique) et 2 sont prévues (la date et l'apostrophe).
+Sur 20 règles, 15 sont réécrites (les 13 premières du tableau, la date et l'heure, la date en toutes lettres n'étant que signalée), 1 est signalée (le terme anglais), 3 sont hors outil (la citation étrangère, le mot décisif et le nom technique) et 1 est prévue (l'apostrophe).

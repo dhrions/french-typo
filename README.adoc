@@ -105,7 +105,7 @@ Les 14 **interrupteurs** forment [.underline]#2 groupes# :
 * **hors espaces insécables** : `format_sup_numbers_enabled`, `useless_spaces_enabled`, `unit_normalization_enabled` ;
 * **espaces insécables**, qui n'agissent qu'avec `add_nbsp_enabled` : `quotes_enabled`, `double_punctuation_enabled`, `math_signs_enabled`, `numbered_references_enabled`, `digit_groups_enabled`, `roman_numerals_enabled`, `units_enabled`, `percent_currency_enabled`, `ordinal_nbsp_enabled`, `abbreviations_enabled`.
 
-`format_times_enabled` (heures en « 13 h 20 ») est le 15^e^, désactivé par défaut. `format_anki_html` reprend les mêmes interrupteurs, sauf `add_nbsp_enabled` et `format_times_enabled`, les insécables y étant toujours actives.
+`format_times_enabled` (heures en « 13 h 20 ») et `format_dates_enabled` (dates au format de l'Organisation internationale de normalisation, ou ISO, écrites JJ/MM/AAAA) sont les 15^e^ et 16^e^, désactivés par défaut. `format_anki_html` reprend les mêmes interrupteurs, sauf `add_nbsp_enabled`, les insécables y étant toujours actives, et ces 2 derniers, qu'Anki exclut.
 
 ---
 
@@ -148,8 +148,9 @@ Les fichiers sont modifiés *in place*.
 Pour vérifier sans rien réécrire, `--check` liste les écarts (fichier, ligne, avant et après,
 l'insécable affichée `⍽`) et sort en 1 s'il y en a, pour un hook ou un job de CI.
 
-Il signale aussi, sans le réécrire, un terme anglais
-courant écrit en romain (_knowledge base_, _bootstrapping_…), hors citation et bibliographie :
+Il signale aussi, sans les réécrire, un terme anglais
+courant écrit en romain (_knowledge base_, _bootstrapping_…) et une date écrite en toutes lettres
+(« le 27 novembre 2026 »), hors citation et bibliographie :
 
 [source,bash]
 ----
@@ -163,7 +164,7 @@ Pour désactiver une règle, `--disable` prend son nom et se répète. Le même 
 french-typo --nbsp --disable digit-groups --disable roman-numerals docs/
 ----
 
-Les noms acceptés sont les 14 de ce tableau :
+Les noms acceptés sont les 15 de ce tableau :
 
 [cols="2,5",options="header"]
 |===
@@ -171,6 +172,9 @@ Les noms acceptés sont les 14 de ce tableau :
 
 |`times`
 |heures écrites « 13 h 20 »
+
+|`dates`
+|dates ISO de la prose écrites JJ/MM/AAAA (`2026-11-27` devient `27/11/2026`)
 
 |`quotes`
 |espaces insécables à l'intérieur des guillemets « »
@@ -232,7 +236,7 @@ link:https://github.com/dhrions/anki-french-typo[anki-french-typo].
 
 === AsciiDoc
 
-L’adaptateur AsciiDoc corrige automatiquement le texte, selon [.underline]#11 **principes**# :
+L’adaptateur AsciiDoc corrige automatiquement le texte, selon [.underline]#12 **principes**# :
 
 * 📄 il corrige les **paragraphes** standards ;
 * 🚫 en ignorant les **blocs** littéraux, de code et de formule (`----`, `....`, `++++`) ;
@@ -252,7 +256,10 @@ L’adaptateur AsciiDoc corrige automatiquement le texte, selon [.underline]#11 
   « Sources », entrées sous un titre daté, libellés en gras répétés, tableaux, `nav.adoc`) ;
   un item qui ne commence pas par une minuscule garde son point ;
 * 🕐 en écrivant les **heures** lues dans une phrase « 13 h 20 » (`13:20`, `13h20`, `08:00`
-  réécrits), hors code, attributs, ratios et horodatages collés à une date ;
+  réécrits), hors code, attributs, ratios et horodatages collés à une date ;
+* 📅 en écrivant les **dates** ISO lues dans une phrase JJ/MM/AAAA (`2026-11-27` devient
+  `27/11/2026`), hors code, attributs, noms de fichiers, chemins, guillemets et dates suivies
+  d'une heure ;
 * 🔣 en ne prenant `‹ ›` pour des **guillemets** que s'ils sont espacés : collés au mot
   (`‹concept›`), ce sont des repères de gabarit, laissés tels quels ;
 * 🈳 en écrivant le vrai **caractère insécable** Unicode (`U+00A0`), pas l’entité HTML

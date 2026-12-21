@@ -27,7 +27,7 @@ Les 14 **interrupteurs** forment [.underline]#2 groupes# :
 * **hors espaces insécables** : `format_sup_numbers_enabled`, `useless_spaces_enabled`, `unit_normalization_enabled` ;
 * **espaces insécables**, qui n'agissent qu'avec `add_nbsp_enabled` : `quotes_enabled`, `double_punctuation_enabled`, `math_signs_enabled`, `numbered_references_enabled`, `digit_groups_enabled`, `roman_numerals_enabled`, `units_enabled`, `percent_currency_enabled`, `ordinal_nbsp_enabled`, `abbreviations_enabled`.
 
-`format_times_enabled` (heures en « 13 h 20 ») est le 15^e^, désactivé par défaut. `format_anki_html` reprend les mêmes interrupteurs, sauf `add_nbsp_enabled` et `format_times_enabled`, les insécables y étant toujours actives.
+`format_times_enabled` (heures en « 13 h 20 ») et `format_dates_enabled` (dates au format de l'Organisation internationale de normalisation, ou ISO, écrites JJ/MM/AAAA) sont les 15^e^ et 16^e^, désactivés par défaut. `format_anki_html` reprend les mêmes interrupteurs, sauf `add_nbsp_enabled`, les insécables y étant toujours actives, et ces 2 derniers, qu'Anki exclut.
 
 Les [.underline]#2 **familles** d'espaces insécables# les plus récentes sont :
 
@@ -50,7 +50,7 @@ Ou récursivement sur un dossier :
 french-typo docs/
 ----
 
-Les fichiers sont modifiés *in place*. L'option `--check` liste les écarts (fichier, ligne, avant et après) sans rien réécrire et sort en 1 s'il y en a. Il signale aussi, sans jamais le réécrire, un terme anglais d'une liste courte écrit en romain (_knowledge base_, _bootstrapping_…), hors citation, bibliographie, code et italique. L'option `--nbsp` active les espaces insécables (désactivée par défaut pour AsciiDoc) ; les insécables déjà présentes sont conservées dans tous les cas. L'option `--no-list-punctuation` laisse intactes les fins d'items de liste.
+Les fichiers sont modifiés *in place*. L'option `--check` liste les écarts (fichier, ligne, avant et après) sans rien réécrire et sort en 1 s'il y en a. Il signale aussi, sans jamais les réécrire, un terme anglais d'une liste courte écrit en romain (_knowledge base_, _bootstrapping_…), hors citation, bibliographie, code et italique, et une date écrite en toutes lettres (« le 27 novembre 2026 »), à écrire JJ/MM/AAAA, hors citation, bibliographie, code et titre d'un texte de loi (« l'arrêté du 31 août 2021 »). L'option `--nbsp` active les espaces insécables (désactivée par défaut pour AsciiDoc) ; les insécables déjà présentes sont conservées dans tous les cas. L'option `--no-list-punctuation` laisse intactes les fins d'items de liste.
 
 L'option `--disable` désactive une règle par son nom et se répète. Le même nom désigne le même effet en mode réécriture et avec `--check` :
 
@@ -59,7 +59,7 @@ L'option `--disable` désactive une règle par son nom et se répète. Le même 
 french-typo --nbsp --disable digit-groups --disable roman-numerals docs/
 ----
 
-Les noms acceptés sont les 14 de ce tableau :
+Les noms acceptés sont les 15 de ce tableau :
 
 [cols="2,5",options="header"]
 |===
@@ -67,6 +67,9 @@ Les noms acceptés sont les 14 de ce tableau :
 
 |`times`
 |heures écrites « 13 h 20 »
+
+|`dates`
+|dates ISO de la prose écrites JJ/MM/AAAA (`2026-11-27` devient `27/11/2026`)
 
 |`quotes`
 |espaces insécables à l'intérieur des guillemets « »
@@ -125,7 +128,7 @@ https://github.com/dhrions/anki-french-typo[anki-french-typo]. Le moteur ne dép
 
 === AsciiDoc
 
-L'adaptateur AsciiDoc (`french_typo.adapters.asciidoc.formatter.format_asciidoc_file`) corrige automatiquement le texte, selon [.underline]#10 **principes**# :
+L'adaptateur AsciiDoc (`french_typo.adapters.asciidoc.formatter.format_asciidoc_file`) corrige automatiquement le texte, selon [.underline]#11 **principes**# :
 
 * il corrige les **paragraphes** standards ;
 * en ignorant les **blocs** littéraux, de code et de formule (`----`, `....`, `++++`) ;
@@ -135,5 +138,6 @@ L'adaptateur AsciiDoc (`french_typo.adapters.asciidoc.formatter.format_asciidoc_
 * en **ponctuant les listes** (`;` pour les items intermédiaires, `.` pour le dernier), sauf avec `--no-list-punctuation` ; un item terminé par `:`, `?`, `!` ou `…` garde sa ponctuation, et un item écrit sur plusieurs lignes est ponctué à sa dernière ligne, le retrait des lignes de suite gardé ;
 * sans ponctuer les **listes à gabarit fixe** (leurs items ne sont pas des phrases) : sections « Renvois », « Points ouverts » et « Sources », entrées sous un titre daté (`=== 14/12/2026 : …`), listes dont les items ouvrent sur les mêmes libellés en gras dans au moins 2 listes de la page, listes des tableaux et fichiers `nav.adoc` ; un item qui ne commence pas par une minuscule garde son point, et une question suivie d'une glose (`? (incertaine)`) reste telle quelle ;
 * en écrivant les **heures** lues dans une phrase « 13 h 20 », « 8 h » ou « 12 h 21 min 46 s », et non `13:20`, `13h20` ou `08:00` ; une heure collée à autre chose (`host:8080`, `UTC+02:00`), précédée d'une date (`2026-10-12 19:08`), un ratio (`16:9`), une valeur `H:MM:00` ou la valeur d'un attribut reste telle quelle ;
+* en écrivant les **dates** ISO lues dans une phrase JJ/MM/AAAA (`2026-11-27` devient `27/11/2026`) ; une date collée à autre chose (`incident-2026-12-21.adoc`, `2026-12-11T13:20`), suivie d'une heure (`2026-12-11 13:20`), entre guillemets, en tête d'un titre d'entrée de journal (`== 2026-12-14 · …`) ou dans la valeur d'un attribut reste telle quelle, et une date en toutes lettres n'est que signalée par `--check` ;
 * en laissant intactes les **lignes d'attributs** de bloc (`[cols="1h,2"]`) et sans exposant d'ordinal dans la valeur d'un attribut (`:description:`) ;
 * en ne prenant `‹ ›` pour des **guillemets** que s'ils sont espacés : `‹concept›` est un repère de gabarit.
