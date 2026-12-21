@@ -1,6 +1,26 @@
 # CHANGELOG
 
 
+## v1.10.0 (2026-12-21)
+
+### Other
+
+- ♻️ refactor(core): split add_nbsp into named rule families
+  ([`45d5ab9`](https://github.com/dhrions/french-typo/commit/45d5ab9c2f15c3fb4c4cf658cf39f69dc27d62d0))
+
+- 📝 docs(roadmap): drop off-scope milestones, add writing-style conformance, break down rule
+  selection
+  ([`d02a164`](https://github.com/dhrions/french-typo/commit/d02a164da4c6e86e3dc93819d008e5f53b2654c4))
+
+### ✨
+
+- ✨ feat(anki): forward rule switches through format_anki_html
+  ([`31f90ff`](https://github.com/dhrions/french-typo/commit/31f90ff05a99cb0758b622c82a81227b4ca4cabe))
+
+- ✨ feat(core): let callers switch each typography rule family on or off
+  ([`e229211`](https://github.com/dhrions/french-typo/commit/e2292116e1b1d6a17bf6a56e88c8a45758ee84b8))
+
+
 ## v1.9.1 (2026-12-21)
 
 ### 🐛
