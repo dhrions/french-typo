@@ -1,17 +1,16 @@
 = Règles appliquées
-:description: Pour chacune des 20 règles de typographie française que French Typo vise, ce qu'il réécrit, signale, laisse hors outil ou reste à faire, et pourquoi.
+:description: Pour chacune des 20 règles de typographie française que French Typo vise, ce qu'il réécrit, signale ou laisse hors outil, et pourquoi.
 
 [.lead]
 Ce que French Typo fait de chacune des 20 règles de typographie qu'il vise.
 
 Ces règles suivent l'usage français, tel que le décrit par exemple le « Lexique des règles typographiques en usage à l'Imprimerie nationale ». Un outil ne tranche que ce qui ne demande pas de lire le sens : il réécrit les règles de caractères, et laisse celles qui jugent un mot ou une phrase. Le tableau de la section <<regle-par-regle>> dit où chaque règle tombe.
 
-Le **statut** d'une règle prend [.underline]#4 valeurs# :
+Le **statut** d'une règle prend [.underline]#3 valeurs# :
 
 * **réécrite** : l'outil corrige le texte en place ;
 * **signalée** : `--check` la relève, et l'outil ne la réécrit jamais ;
-* **hors outil** : elle demande un jugement de sens ;
-* **prévue** : l'outil ne l'applique pas encore, et le `TODO.md` du dépôt la suit.
+* **hors outil** : elle demande un jugement de sens.
 
 En AsciiDoc, les règles d'espace insécable n'agissent qu'avec `--nbsp`, et chacune se coupe par son nom avec `--disable` (voir xref:usage.adoc[l'utilisation]). L'adaptateur Anki ajoute toujours les espaces insécables, et ses interrupteurs ont les mêmes noms, en Python.
 
@@ -110,9 +109,9 @@ La colonne « Où et comment » dit l'adaptateur (AsciiDoc, Anki) et, pour une
 |elle demande de lire la citation, de la traduire et de choisir qui la traduit
 
 |l'apostrophe est typographique, jamais droite
-|prévue
-|AsciiDoc, rien à faire, Asciidoctor convertissant au rendu l'apostrophe droite placée entre 2 lettres (vérifié sur un rendu), et Anki, où l'apostrophe droite deviendra « ’ » sous un interrupteur
-|le HyperText Markup Language (HTML) d'une note s'affiche tel quel, et aucun outil ne convertit l'apostrophe côté Anki
+|réécrite
+|Anki seul (`apostrophes_enabled`, actif par défaut) ; en AsciiDoc, rien à faire, Asciidoctor convertissant au rendu l'apostrophe droite placée entre 2 lettres (vérifié sur un rendu)
+|le HyperText Markup Language (HTML) d'une note s'affiche tel quel, d'où la conversion côté Anki ; une apostrophe entre guillemets simples (`'mot'`), dans `<code>` ou `<pre>`, dans un attribut de balise ou écrite en entité (`&#39;`) reste telle quelle
 
 |le mot décisif d'une phrase s'écrit en gras
 |hors outil
@@ -136,4 +135,4 @@ French Typo ponctue les listes d'un fichier AsciiDoc, sauf avec `--no-list-punct
 
 == 🧮 Le compte
 
-Sur 20 règles, 15 sont réécrites (les 13 premières du tableau, la date et l'heure, la date en toutes lettres n'étant que signalée), 1 est signalée (le terme anglais), 3 sont hors outil (la citation étrangère, le mot décisif et le nom technique) et 1 est prévue (l'apostrophe).
+Sur 20 règles, 16 sont réécrites (les 13 premières du tableau, la date, l'heure et l'apostrophe, la date en toutes lettres n'étant que signalée), 1 est signalée (le terme anglais) et 3 sont hors outil (la citation étrangère, le mot décisif et le nom technique).

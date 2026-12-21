@@ -27,7 +27,7 @@ Les 14 **interrupteurs** forment [.underline]#2 groupes# :
 * **hors espaces insécables** : `format_sup_numbers_enabled`, `useless_spaces_enabled`, `unit_normalization_enabled` ;
 * **espaces insécables**, qui n'agissent qu'avec `add_nbsp_enabled` : `quotes_enabled`, `double_punctuation_enabled`, `math_signs_enabled`, `numbered_references_enabled`, `digit_groups_enabled`, `roman_numerals_enabled`, `units_enabled`, `percent_currency_enabled`, `ordinal_nbsp_enabled`, `abbreviations_enabled`.
 
-`format_times_enabled` (heures en « 13 h 20 ») et `format_dates_enabled` (dates au format de l'Organisation internationale de normalisation, ou ISO, écrites JJ/MM/AAAA) sont les 15^e^ et 16^e^, désactivés par défaut. `format_anki_html` reprend les mêmes interrupteurs, sauf `add_nbsp_enabled`, les insécables y étant toujours actives, et ces 2 derniers, qu'Anki exclut.
+`format_times_enabled` (heures en « 13 h 20 ») et `format_dates_enabled` (dates au format de l'Organisation internationale de normalisation, ou ISO, écrites JJ/MM/AAAA) sont les 15^e^ et 16^e^, désactivés par défaut. `apostrophes_enabled` (apostrophe droite entre 2 lettres écrite « ’ ») est le 17^e^, désactivé par défaut dans `format_text` et propre à Anki, dont le HTML s'affiche tel quel (Asciidoctor convertit l'apostrophe au rendu). `format_anki_html` reprend les mêmes interrupteurs, sauf `add_nbsp_enabled`, les insécables y étant toujours actives, et `format_times_enabled` et `format_dates_enabled`, qu'Anki exclut ; `apostrophes_enabled` y est actif par défaut.
 
 Les [.underline]#2 **familles** d'espaces insécables# les plus récentes sont :
 

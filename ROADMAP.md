@@ -26,7 +26,7 @@ Feuille de route de **French Typo**
 - [x] **Abréviations courantes** : traitement des formes usuelles (M., MM., Mme(s), Mlle(s), Dr, Pr, St/Ste, Cie, Éts)
 
 ### Règles typographiques françaises
-- [ ] **Règles typographiques françaises couvertes** : chaque règle de typographie française qu'un outil peut appliquer est réécrite, ou signalée par `--check` quand la réécriture serait risquée (termes anglais, heures, dates et ponctuation des listes faits ; reste l'apostrophe typographique)
+- [x] **Règles typographiques françaises couvertes** : chaque règle de typographie française qu'un outil peut appliquer est réécrite, ou signalée par `--check` quand la réécriture serait risquée (termes anglais, heures, dates, ponctuation des listes et apostrophe typographique côté Anki faits) ; les règles sont écrites en toutes lettres sur la page « Règles appliquées », et celles qui demandent un jugement de sens (citation traduite, mot décisif, nom technique) restent hors outil par nature
 
 ### Contrôle par l'appelant
 - [x] **Sélection des règles** : un interrupteur par famille de règles dans `format_text` et `format_anki_html`, et l'option répétable `--disable <nom>` de la CLI, défauts inchangés — condition préalable à toute interface de préférences côté consommateur
