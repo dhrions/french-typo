@@ -29,6 +29,7 @@ def format_text(
     ordinal_nbsp_enabled: bool = True,
     abbreviations_enabled: bool = True,
     digit_groups_enabled: bool = True,
+    roman_numerals_enabled: bool = True,
 ) -> str:
     """
     Apply French typography rules.
@@ -70,6 +71,8 @@ def format_text(
     - digit_groups_enabled: between the groups of 3 digits of a number
       (« 1 000 000 »); years, small-number lists and phone numbers in pairs
       stay apart.
+    - roman_numerals_enabled: between a noun and its roman numeral
+      (« Louis XIV », « chapitre III »).
 
     The cleanups that follow the nbsp rules (no nbsp after a comma nor at the
     start of a line) always run with add_nbsp_enabled: they are safeguards,
@@ -104,6 +107,7 @@ def format_text(
             ordinal_nbsp=ordinal_nbsp_enabled,
             abbreviations=abbreviations_enabled,
             digit_groups=digit_groups_enabled,
+            roman_numerals=roman_numerals_enabled,
         )
         text = clean_nbsp_after_comma(text)
         text = clean_leading_nbsp(text)

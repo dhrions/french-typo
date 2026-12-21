@@ -8,10 +8,10 @@ import pytest
 from french_typo.core.formatter import format_text
 from french_typo.core.rules import NBSP_FAMILIES, add_nbsp
 
-TEXT = "M. Dupont dit « oui » : x = 3, article 3, 10 cm, 50 %, le 1er jour, 1 000 ans."
+TEXT = "M. Dupont dit « oui » : x = 3, article 3, 10 cm, 50 %, le 1er jour, 1 000 ans, Louis XIV."
 ALL_ON = (
     "M.&nbsp;Dupont dit «&nbsp;oui&nbsp;»&nbsp;: x =&nbsp;3, article&nbsp;3, "
-    "10&nbsp;cm, 50&nbsp;%, le 1<sup>er</sup>&nbsp;jour, 1&nbsp;000 ans."
+    "10&nbsp;cm, 50&nbsp;%, le 1<sup>er</sup>&nbsp;jour, 1&nbsp;000 ans, Louis&nbsp;XIV."
 )
 
 # switch → (fragment with the family's effect, same fragment without it)
@@ -25,6 +25,7 @@ NBSP_CASES = {
     "ordinal_nbsp_enabled": ("</sup>&nbsp;jour", "</sup> jour"),
     "abbreviations_enabled": ("M.&nbsp;Dupont", "M. Dupont"),
     "digit_groups_enabled": ("1&nbsp;000", "1 000"),
+    "roman_numerals_enabled": ("Louis&nbsp;XIV", "Louis XIV"),
 }
 
 
