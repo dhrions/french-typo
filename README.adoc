@@ -18,10 +18,11 @@ endif::[]
 == ⚡ TL;DR
 
 Applique les règles typographiques françaises usuelles (espaces insécables, unités, ordinaux,
-guillemets, abréviations) via un core Python pur, que reprennent une CLI pour les fichiers
-AsciiDoc et un adaptateur pour les notes Anki. La CLI réécrit les `.adoc` en place sans toucher
-aux blocs littéraux, commentaires, titres ni attributs, et n'ajoute les espaces insécables
-qu'avec `--nbsp`.
+guillemets, abréviations) via un moteur Python pur, que reprennent une CLI pour les fichiers
+AsciiDoc et un adaptateur pour les notes Anki.
+
+La CLI réécrit les `.adoc` en place sans toucher aux blocs littéraux, commentaires, titres
+ni attributs, et n'ajoute les espaces insécables qu'avec `--nbsp`.
 
 🎯 Quand : pour la seule typographie ; sur une doc AsciiDoc, `adocx` (dépôt `asciidoc-utils`)
 y ajoute ses règles éditoriales et la vérification des liens.
@@ -56,10 +57,10 @@ L'outil en applique [.underline]#8 **règles**# :
 Le projet offre [.underline]#6 **fonctionnalités**# :
 
 * ✅ un **moteur typographique** indépendant, sans dépendance d'interface ;
-* ✅ une **API Python** simple et stable ;
+* ✅ une Application Programming Interface (API) **Python** simple et stable ;
 * ✅ une **interface en ligne de commande** ;
 * ✅ la prise en charge d’**AsciiDoc** ;
-* ✅ l'**intégration Anki** (HTML et trous) ;
+* ✅ l'**intégration Anki**, HyperText Markup Language (HTML) et trous compris ;
 * ✅ des **tests unitaires** qui couvrent le moteur.
 
 ---
@@ -126,6 +127,7 @@ french-typo docs/
 
 Par défaut, seules les règles typographiques hors espaces insécables sont appliquées
 (unités, ordinaux, espaces superflues…), et les insécables déjà présentes sont conservées.
+
 Pour ajouter les espaces insécables :
 
 [source,bash]
@@ -141,9 +143,12 @@ dernier). Pour ne pas y toucher :
 french-typo --nbsp --no-list-punctuation mon_fichier.adoc
 ----
 
-Les fichiers sont modifiés *in place*. Pour vérifier sans rien réécrire, `--check` liste
-les écarts (fichier, ligne, avant et après, l'insécable affichée `⍽`) et sort en 1 s'il y
-en a, pour un hook ou un job de CI ; il signale aussi, sans le réécrire, un terme anglais
+Les fichiers sont modifiés *in place*.
+
+Pour vérifier sans rien réécrire, `--check` liste les écarts (fichier, ligne, avant et après,
+l'insécable affichée `⍽`) et sort en 1 s'il y en a, pour un hook ou un job de CI.
+
+Il signale aussi, sans le réécrire, un terme anglais
 courant écrit en romain (_knowledge base_, _bootstrapping_…), hors citation et bibliographie :
 
 [source,bash]
@@ -233,7 +238,7 @@ L’adaptateur AsciiDoc corrige automatiquement le texte, selon [.underline]#11 
 * 🚫 en ignorant les **blocs** littéraux, de code et de formule (`----`, `....`, `++++`) ;
 * 🚫 en ignorant les **commentaires** (`//`) ;
 * 🔤 en ignorant les **marqueurs structurels** (titres `= …`, noms d'attributs `:clé:`, lignes
-  d'attributs de bloc `[cols="1h,2"]`, chemins relatifs `./…`) et les URL, jamais touchés
+  d'attributs de bloc `[cols="1h,2"]`, chemins relatifs `./…`) et les Uniform Resource Locator (URL), jamais touchés
   par les règles typographiques ; la valeur d'un attribut est corrigée, sans exposant
   d'ordinal, puisqu'elle part telle quelle dans le HTML ;
 * 🔒 sans jamais modifier ce qui **n'est pas du texte** : formules (`stem:[…]`, `latexmath:[…]`),
@@ -312,11 +317,11 @@ Le projet suit [.underline]#4 **principes**# :
 == 🗺️ Feuille de route
 
 Les jalons du projet sont décrits dans link:ROADMAP.md[ROADMAP.md] ; le backlog technique
-détaillé vit dans link:TODO.md[TODO.md].
+détaillé vit dans link:TODO.md[`TODO.md`].
 
 ---
 
 == 📜 Licence
 
-Ce projet est distribué sous licence MIT.
+Ce projet est distribué sous la licence du Massachusetts Institute of Technology (MIT).
 Voir le fichier link:LICENSE[LICENSE].
