@@ -43,7 +43,9 @@ link:https://les-unpertinents.fr/Manuscrits/Lexique%20des%20r%C3%A8gles%20typogr
 * 🔢 formatage des ordinaux (`1er` → `1<sup>er</sup>`, `n°4` → `n<sup>o</sup>4`),
 * ✂️ suppression des espaces multiples,
 * 🔤 gestion des guillemets français doubles et simples (« » et ‹ ›),
-* 👤 espaces insécables après les abréviations usuelles (`M. Dupont`, `Dr Martin`, `St Étienne`).
+* 👤 espaces insécables après les abréviations usuelles (`M. Dupont`, `Dr Martin`, `St Étienne`),
+* 🔢 espaces insécables entre les groupes de chiffres (`1 000 000`),
+* 🏛️ espace insécable avant un chiffre romain (`Louis XIV`, `chapitre III`).
 
 ---
 
@@ -85,6 +87,20 @@ print(result)
 ----
 
 `add_nbsp_enabled` insère les espaces insécables (`&nbsp;`) ; désactivé par défaut.
+
+Chaque règle se coupe par un interrupteur `*_enabled`, tous actifs par défaut. Chacun, mis à `False`, retire exactement l'effet de sa règle :
+
+[source,python]
+----
+format_text(text, add_nbsp_enabled=True, quotes_enabled=False, digit_groups_enabled=False)
+----
+
+Les 14 interrupteurs sont [.underline]#2 groupes# :
+
+* **hors espaces insécables** : `format_sup_numbers_enabled`, `useless_spaces_enabled`, `unit_normalization_enabled` ;
+* **espaces insécables**, qui n'agissent qu'avec `add_nbsp_enabled` : `quotes_enabled`, `double_punctuation_enabled`, `math_signs_enabled`, `numbered_references_enabled`, `digit_groups_enabled`, `roman_numerals_enabled`, `units_enabled`, `percent_currency_enabled`, `ordinal_nbsp_enabled`, `abbreviations_enabled`.
+
+`format_times_enabled` (heures en « 13 h 20 », TYP‑16) est le 15^e^, désactivé par défaut. `format_anki_html` reprend les mêmes interrupteurs, sauf `add_nbsp_enabled` et `format_times_enabled`, les insécables y étant toujours actives.
 
 ---
 
@@ -130,6 +146,62 @@ courant écrit en romain (_knowledge base_, _bootstrapping_…), hors citation e
 ----
 french-typo --check --nbsp --no-list-punctuation docs/modules/ROOT/pages
 ----
+
+Pour désactiver une règle, `--disable` prend son nom et se répète. Le même mot désigne le même effet en mode réécriture et avec `--check` :
+
+[source,bash]
+----
+french-typo --nbsp --disable digit-groups --disable roman-numerals docs/
+----
+
+Les noms acceptés sont les 14 de ce tableau :
+
+[cols="2,5",options="header"]
+|===
+|Nom |Règle désactivée
+
+|`times`
+|heures écrites « 13 h 20 » (TYP‑16)
+
+|`quotes`
+|espaces insécables à l'intérieur des guillemets « »
+
+|`double-punctuation`
+|espace insécable avant `: ; ? !`
+
+|`math-signs`
+|espace insécable après un `=` ou un `±` isolé
+
+|`numbered-references`
+|espace insécable après « article », « partie », « coef. » et `§`
+
+|`digit-groups`
+|espaces insécables entre les groupes de 3 chiffres (`1 000 000`)
+
+|`roman-numerals`
+|espace insécable entre un nom et son chiffre romain (`Louis XIV`)
+
+|`units`
+|espace insécable entre un nombre et son unité
+
+|`percent-currency`
+|espace insécable avant `%`, `€` et `$`
+
+|`ordinal-nbsp`
+|espace insécable après un ordinal en exposant (`1^er^ janvier`)
+
+|`abbreviations`
+|espace insécable après une abréviation usuelle (`M. Dupont`)
+
+|`superscripts`
+|ordinaux et numéro en exposant (`1^er^`, `n^o^`)
+
+|`useless-spaces`
+|espaces multiples, espaces en début et fin de ligne, espace avant un point
+
+|`unit-normalization`
+|unités normalisées (`KM` devient `km`)
+|===
 
 ---
 

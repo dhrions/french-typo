@@ -29,7 +29,7 @@ Feuille de route de **French Typo**
 - [ ] **Règles de `typographie.adoc` couvertes** : chaque règle typographique de `writing-style` qu'un outil peut appliquer est réécrite, ou signalée par `--check` quand la réécriture serait risquée (TYP‑14, TYP‑16, LIS‑16 et LIS‑21 faits)
 
 ### Contrôle par l'appelant
-- [ ] **Sélection des règles** : permettre d'activer ou désactiver individuellement les règles appliquées, condition préalable à toute interface de préférences côté consommateur — `format_sup_numbers_enabled` fait (`format_text()`), `add_nbsp`/`normalize_units`/`remove_useless_spaces` encore inconditionnels (sauf `add_nbsp_enabled`, déjà optionnel)
+- [x] **Sélection des règles** : un interrupteur par famille de règles dans `format_text` et `format_anki_html`, et l'option répétable `--disable <nom>` de la CLI, défauts inchangés — condition préalable à toute interface de préférences côté consommateur
 
 ---
 
