@@ -1,6 +1,45 @@
 # CHANGELOG
 
 
+## v1.12.0 (2026-12-21)
+
+### Other
+
+- 📝 docs(incidents): record the list punctuation incident of 21/12/2026
+  ([`30d18ba`](https://github.com/dhrions/french-typo/commit/30d18bacacabda6b9c8c73f401770f48619ed403))
+
+- 📝 docs(todo): break down the writing-style conformance milestone
+  ([`a5ef644`](https://github.com/dhrions/french-typo/commit/a5ef644234a82d82916741d7357b2b4c31daa372))
+
+- 📝 docs: add a page listing the typography rules the tool applies
+  ([`366e1c3`](https://github.com/dhrions/french-typo/commit/366e1c395aad49d2a09861181bb17d1790d20c37))
+
+- 📝 docs: document the dates rule and its --disable name
+  ([`089cc39`](https://github.com/dhrions/french-typo/commit/089cc399e80fdc4659833e0e4b58a413430b8230))
+
+- 📝 docs: expand acronyms and split two-idea paragraphs in the README and usage page
+  ([`dc6ee72`](https://github.com/dhrions/french-typo/commit/dc6ee7294478db1908b2aa760da4829e58aeeb09))
+
+- 📝 docs: give the README and usage page lists a counted lead-in and a bold key element
+  ([`dd52c49`](https://github.com/dhrions/french-typo/commit/dd52c49a0f7b946d77b115fbc51bdaea97accd0e))
+
+### ✨
+
+- ✨ feat(typography): write ISO dates in prose as DD/MM/YYYY and report dates in letters
+  ([`ba0b30b`](https://github.com/dhrions/french-typo/commit/ba0b30b6628783b9b0b7a5f41d548efeb5bf9c6a))
+
+- New core rule `format_dates` (switch `format_dates_enabled`, off by default), turned on by the
+  AsciiDoc adapter only, off for attribute values and for the date of a journal entry heading;
+  `--disable dates` turns it off. Anki is excluded, like the times rule. - Left alone: dates glued
+  to letters, digits or path characters (file names, paths, ISO datetimes), a date followed by a
+  time, dates inside quotation marks, ISO weeks and ordinal dates, invalid calendar dates. -
+  `--check` reports, without rewriting, a date written in letters (`date-in-letters`), outside code,
+  quotations, bibliographies and legal text titles; the summary counts each warning rule. - Extract
+  the per-line prose formatting (`prose.py`) and the prose line iteration shared by the warnings
+  (`prose_lines.py`). - Fix a crash of `--disable times` or `--disable superscripts` on an attribute
+  entry: the switch was passed twice to the core engine.
+
+
 ## v1.11.0 (2026-12-21)
 
 ### Other
