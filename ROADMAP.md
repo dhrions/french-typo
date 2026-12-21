@@ -25,6 +25,9 @@ Feuille de route de **French Typo**
 - [x] **Guillemets simples** : prise en charge de ‹ et ›
 - [x] **Abréviations courantes** : traitement des formes usuelles (M., MM., Mme(s), Mlle(s), Dr, Pr, St/Ste, Cie, Éts)
 
+### Conformité à `writing-style`
+- [ ] **Règles de `typographie.adoc` couvertes** : chaque règle typographique de `writing-style` qu'un outil peut appliquer est réécrite, ou signalée par `--check` quand la réécriture serait risquée (TYP‑14, TYP‑16, LIS‑16 et LIS‑21 faits)
+
 ### Contrôle par l'appelant
 - [ ] **Sélection des règles** : permettre d'activer ou désactiver individuellement les règles appliquées, condition préalable à toute interface de préférences côté consommateur — `format_sup_numbers_enabled` fait (`format_text()`), `add_nbsp`/`normalize_units`/`remove_useless_spaces` encore inconditionnels (sauf `add_nbsp_enabled`, déjà optionnel)
 
@@ -32,32 +35,19 @@ Feuille de route de **French Typo**
 
 ## 🟡 Priorité moyenne
 
+### Fiabilité
+- [x] **Suite de tests automatisée** : couverture du cœur, des adaptateurs et de la CLI, exécutée sur plusieurs versions de Python
+- [ ] **Idempotence garantie** : appliquer le formatage deux fois produit le même résultat, sur tous les adaptateurs
+
 ### Élargissement des formats
 - [x] **AsciiDoc** : adaptateur gérant blocs littéraux, commentaires et ponctuation des listes
 - [x] **Anki** : adaptateur gérant le HTML et les clozes
 - [ ] **Markdown** : adaptateur respectant les blocs de code et la syntaxe inline
 
-### Fiabilité
-- [x] **Suite de tests automatisée** : couverture du cœur, des adaptateurs et de la CLI, exécutée sur plusieurs versions de Python
-- [ ] **Idempotence garantie** : appliquer le formatage deux fois produit le même résultat, sur tous les adaptateurs
-
 ---
 
 ## 🟢 Priorité basse
 
-### Élargissement des formats
-- [ ] **LaTeX** : adaptateur respectant les commandes et environnements
-
 ### Structure du dépôt
 - [x] **Documentation publiée** : documentation Antora construite et déployée automatiquement
 - [ ] **Gouvernance de contribution** : conditions d'accueil de contributions externes définies
-
----
-
-## 🔵 Long terme
-
-### Au-delà du français
-- [ ] **Autres langues** : jeux de règles typographiques pour d'autres langues (italien, espagnol)
-
-### Extensibilité
-- [ ] **Règles définies par l'utilisateur** : possibilité de déclarer ses propres règles sans modifier le moteur
