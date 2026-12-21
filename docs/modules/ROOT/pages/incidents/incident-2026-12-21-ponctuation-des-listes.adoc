@@ -1,5 +1,5 @@
-= 🚨 Incident 2026-12-21 — La ponctuation des listes réécrivait des milliers de lignes à tort
-:navtitle: Incident 2026-12-21 ponctuation des listes
+= 🚨 Incident 21/12/2026 — La ponctuation des listes réécrivait des milliers de lignes à tort
+:navtitle: Incident 21/12/2026 ponctuation des listes
 :description: Post-mortem du 21/12/2026 — la ponctuation automatique des listes réécrivait à tort 3 213 lignes sur des copies de 4 documentations réelles ; l'option --no-list-punctuation, seule employée par l'auteur, masquait le défaut
 :keywords: ponctuation des listes, punctuate_item_end, liste à gabarit fixe, nav.adoc, --no-list-punctuation, --check
 
