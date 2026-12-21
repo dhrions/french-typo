@@ -67,3 +67,22 @@ def test_cleanup_still_removes_nbsp_before_a_word():
     assert clean_nbsp_after_cloze("{{c1::5}}&nbsp;kilomètres") == "{{c1::5}} kilomètres"
     assert clean_nbsp_after_cloze("{{c1::5}}&nbsp;km") == "{{c1::5}}&nbsp;km"
     assert clean_nbsp_after_cloze("{{c1::5}}&nbsp;km", units=False) == "{{c1::5}} km"
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("M. {{c1::Dupont}}", "M.&nbsp;{{c1::Dupont}}"),
+        ("le Dr {{c1::Martin}} et Mme {{c2::Curie}}", "le Dr&nbsp;{{c1::Martin}} et Mme&nbsp;{{c2::Curie}}"),
+    ],
+)
+def test_abbreviation_before_a_cloze(text, expected):
+    assert format_anki_html(text) == expected
+
+
+def test_abbreviation_before_a_cloze_follows_its_switch():
+    assert format_anki_html("M. {{c1::Dupont}}", abbreviations_enabled=False) == "M. {{c1::Dupont}}"
+
+
+def test_abbreviation_before_a_single_brace_is_untouched():
+    assert format_anki_html("M. {x}") == "M. {x}"

@@ -159,7 +159,8 @@ def add_ordinal_suffix_nbsp(text):
 # without (`Mme`, `Dr`...) follow French usage: the dot remains only when the
 # abbreviation does not end with the last letter of the full word.
 _ABBREVIATIONS = r'M{1,2}\.|Mmes?|Mlles?|Dr|Pr|Ste?|Cie|Éts'
-_ABBREVIATION_PATTERN = re.compile(rf'\b({_ABBREVIATIONS})\s+(?=\w)')
+# The following word may be hidden in an Anki cloze (« M. {{c1::Dupont}} »).
+_ABBREVIATION_PATTERN = re.compile(rf'\b({_ABBREVIATIONS})\s+(?=\w|\{{\{{)')
 
 
 def add_abbreviation_nbsp(text):
