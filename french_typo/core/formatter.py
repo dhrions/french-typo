@@ -44,8 +44,7 @@ def format_text(
       them into ordinary spaces. The author of an AsciiDoc page put them on
       purpose (« 1 000 000 », « Louis XIV ») and no rule can recreate them;
       Anki HTML carries stray ones and keeps the cleanup.
-    - format_times_enabled: write times as « 13 h 20 » (TYP-16 of writing-style,
-      see `rules.times`). Off by default: only the AsciiDoc adapter turns it on,
+    - format_times_enabled: write times as « 13 h 20 » (see `rules.times`). Off by default: only the AsciiDoc adapter turns it on,
       on prose, after masking the code where timestamps copied from a log live.
 
     Rule switches, all on by default (current behaviour); each one, set to

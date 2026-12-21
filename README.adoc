@@ -105,7 +105,7 @@ Les 14 **interrupteurs** forment [.underline]#2 groupes# :
 * **hors espaces insécables** : `format_sup_numbers_enabled`, `useless_spaces_enabled`, `unit_normalization_enabled` ;
 * **espaces insécables**, qui n'agissent qu'avec `add_nbsp_enabled` : `quotes_enabled`, `double_punctuation_enabled`, `math_signs_enabled`, `numbered_references_enabled`, `digit_groups_enabled`, `roman_numerals_enabled`, `units_enabled`, `percent_currency_enabled`, `ordinal_nbsp_enabled`, `abbreviations_enabled`.
 
-`format_times_enabled` (heures en « 13 h 20 », TYP‑16) est le 15^e^, désactivé par défaut. `format_anki_html` reprend les mêmes interrupteurs, sauf `add_nbsp_enabled` et `format_times_enabled`, les insécables y étant toujours actives.
+`format_times_enabled` (heures en « 13 h 20 ») est le 15^e^, désactivé par défaut. `format_anki_html` reprend les mêmes interrupteurs, sauf `add_nbsp_enabled` et `format_times_enabled`, les insécables y étant toujours actives.
 
 ---
 
@@ -170,7 +170,7 @@ Les noms acceptés sont les 14 de ce tableau :
 |Nom |Règle désactivée
 
 |`times`
-|heures écrites « 13 h 20 » (TYP‑16)
+|heures écrites « 13 h 20 »
 
 |`quotes`
 |espaces insécables à l'intérieur des guillemets « »

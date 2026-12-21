@@ -1,4 +1,4 @@
-"""TYP-16: times of day written « 13 h 20 » (core rule)."""
+"""Times of day written « 13 h 20 » (core rule)."""
 
 import pytest
 

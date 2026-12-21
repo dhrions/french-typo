@@ -139,7 +139,7 @@ def test_list_punctuation_can_be_disabled(tmp_path):
 
 
 def test_item_ending_with_a_quoted_sentence_gets_no_extra_punctuation():
-    # corpus, attack.adoc, 21/12/2026: the last item gave '. ».'.
+    # a real page, 21/12/2026: the last item gave '. ».'.
     for line in (
         "* il dit : « Within ATT&CK, procedures are sub-techniques. »",
         "* il dit : « Within ATT&CK, procedures are sub-techniques. »",

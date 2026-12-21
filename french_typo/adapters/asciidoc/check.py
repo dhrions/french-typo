@@ -1,7 +1,7 @@
 """List what the formatter would change in an AsciiDoc file, without writing it.
 
 Meant for a hook or a CI job: a check must never rewrite, since a page the tool gets wrong
-would be silently damaged (writing-style, 18/12/2026 and 20/12/2026).
+would be silently damaged (seen on real documentation pages on 18/12/2026 and 20/12/2026).
 """
 
 from __future__ import annotations

@@ -1,0 +1,139 @@
+= Règles appliquées
+:description: Pour chacune des 20 règles de typographie française que French Typo vise, ce qu'il réécrit, signale, laisse hors outil ou reste à faire, et pourquoi.
+
+[.lead]
+Ce que French Typo fait de chacune des 20 règles de typographie qu'il vise.
+
+Ces règles suivent l'usage français, tel que le décrit par exemple le « Lexique des règles typographiques en usage à l'Imprimerie nationale ». Un outil ne tranche que ce qui ne demande pas de lire le sens : il réécrit les règles de caractères, et laisse celles qui jugent un mot ou une phrase. Le tableau de la section <<regle-par-regle>> dit où chaque règle tombe.
+
+Le **statut** d'une règle prend [.underline]#4 valeurs# :
+
+* **réécrite** : l'outil corrige le texte en place ;
+* **signalée** : `--check` la relève, et l'outil ne la réécrit jamais ;
+* **hors outil** : elle demande un jugement de sens ;
+* **prévue** : l'outil ne l'applique pas encore, et le `TODO.md` du dépôt la suit.
+
+En AsciiDoc, les règles d'espace insécable n'agissent qu'avec `--nbsp`, et chacune se coupe par son nom avec `--disable` (voir xref:usage.adoc[l'utilisation]). L'adaptateur Anki ajoute toujours les espaces insécables, et ses interrupteurs ont les mêmes noms, en Python.
+
+[[regle-par-regle]]
+== 📋 Règle par règle
+
+La colonne « Où et comment » dit l'adaptateur (AsciiDoc, Anki) et, pour une règle réécrite, le nom de `--disable`.
+
+[cols="3,1,4,3",options="header"]
+|===
+|Règle |Statut |Où et comment |Pourquoi, ou limite
+
+|une espace insécable précède `:`, `;`, `?` et `!`
+|réécrite
+|AsciiDoc avec `--nbsp`, et Anki (`--disable double-punctuation`)
+|—
+
+|une espace insécable se glisse à l'intérieur des guillemets français
+|réécrite
+|AsciiDoc avec `--nbsp`, et Anki (`--disable quotes`)
+|les guillemets simples `‹ ›` n'en reçoivent que s'ils sont espacés, `‹concept›` étant un repère de gabarit
+
+|une espace insécable précède le signe pour cent
+|réécrite
+|AsciiDoc avec `--nbsp`, et Anki (`--disable percent-currency`)
+|—
+
+|une espace insécable sépare un nombre de son unité, monnaie comprise
+|réécrite
+|AsciiDoc avec `--nbsp`, et Anki (`--disable units` pour l'unité, `--disable percent-currency` pour `€` et `$`)
+|—
+
+|une espace insécable sépare les groupes de 3 chiffres
+|réécrite
+|AsciiDoc avec `--nbsp`, et Anki (`--disable digit-groups`)
+|une année, une liste de petits nombres et un numéro de téléphone en paires restent tels quels
+
+|une espace insécable sépare un nom de son chiffre romain
+|réécrite
+|AsciiDoc avec `--nbsp`, et Anki (`--disable roman-numerals`)
+|—
+
+|une unité s'écrit en minuscules, sous sa forme normalisée
+|réécrite
+|AsciiDoc et Anki, sans `--nbsp` (`--disable unit-normalization`)
+|la liste se limite à `km`, `kg`, `km/h` et `kg/m³`
+
+|un ordinal s'écrit en exposant
+|réécrite
+|AsciiDoc (`1^er^`) et Anki (`<sup>`), sans `--nbsp` (`--disable superscripts`)
+|—
+
+|un numéro s'écrit « n » suivi d'un « o » en exposant
+|réécrite
+|AsciiDoc et Anki, sans `--nbsp` (`--disable superscripts`)
+|—
+
+|une espace insécable suit l'exposant, sauf devant une ponctuation
+|réécrite
+|AsciiDoc avec `--nbsp`, et Anki (`--disable ordinal-nbsp`)
+|—
+
+|plusieurs espaces de suite se réduisent à une
+|réécrite
+|AsciiDoc et Anki, sans `--nbsp` (`--disable useless-spaces`)
+|—
+
+|aucune espace avant un point
+|réécrite
+|AsciiDoc et Anki, sans `--nbsp` (`--disable useless-spaces`)
+|un point suivi d'un `/` ou d'un caractère de mot (`.gitignore`, `./images`) n'est pas une fin de phrase, et garde son espace
+
+|aucune espace en début ni en fin de ligne
+|réécrite
+|AsciiDoc et Anki, sans `--nbsp` (`--disable useless-spaces`)
+|—
+
+|un terme anglais s'écrit en italique
+|signalée
+|AsciiDoc, par `--check` seul, pour une courte liste de termes, sans nom de `--disable`
+|un mot entré dans l'usage, un nom propre et un acronyme sont exemptés, et un outil ne sait pas les distinguer d'un terme à mettre en italique
+
+|une date lue dans une phrase s'écrit JJ/MM/AAAA
+|prévue
+|AsciiDoc : une date au format de la norme 8601 de l'Organisation internationale de normalisation (ISO) se réécrira, une date en toutes lettres se signalera
+|suivi au `TODO.md`, la conversion d'une date en toutes lettres étant ambiguë (« le 1^er^ mai », une date sans année)
+
+|une heure lue dans une phrase s'écrit « 13 h 20 »
+|réécrite
+|AsciiDoc seul, sans `--nbsp` pour l'heure et avec lui pour ses 2 espaces insécables (`--disable times`)
+|Anki est exclu exprès, car réécrire dans un trou changerait la réponse d'une carte, et une heure copiée d'un journal, une valeur de configuration ou un rapport (`16:9`) restent tels quels
+
+|une citation en langue étrangère se traduit, l'original passant en note
+|hors outil
+|—
+|elle demande de lire la citation, de la traduire et de choisir qui la traduit
+
+|l'apostrophe est typographique, jamais droite
+|prévue
+|AsciiDoc, rien à faire, Asciidoctor convertissant au rendu l'apostrophe droite placée entre 2 lettres (vérifié sur un rendu), et Anki, où l'apostrophe droite deviendra « ’ » sous un interrupteur
+|le HyperText Markup Language (HTML) d'une note s'affiche tel quel, et aucun outil ne convertit l'apostrophe côté Anki
+
+|le mot décisif d'une phrase s'écrit en gras
+|hors outil
+|—
+|elle demande de juger quel mot porte l'idée de la phrase
+
+|un nom technique s'écrit en police de code
+|hors outil
+|—
+|elle demande de reconnaître un nom technique, qui se tape à la lettre près, d'un mot ordinaire
+|===
+
+== 🔗 Les listes
+
+En AsciiDoc, French Typo applique en plus [.underline]#2 règles# de forme sur les **listes** :
+
+* **la ponctuation de fin d'item** : un item qui est une phrase complète se termine par un point, un fragment par un point-virgule, le dernier par un point ;
+* **les listes à gabarit fixe** : une liste dont chaque item suit le même gabarit n'est pas ponctuée, et French Typo en reconnaît quelques-unes, comme les menus de navigation Antora.
+
+French Typo ponctue les listes d'un fichier AsciiDoc, sauf avec `--no-list-punctuation`.
+
+== 🧮 Le compte
+
+Sur 20 règles, 14 sont réécrites (les 13 premières du tableau et celle de l'heure), 1 est signalée (le terme anglais), 3 sont hors outil (la citation étrangère, le mot décisif et le nom technique) et 2 sont prévues (la date et l'apostrophe).

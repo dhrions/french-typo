@@ -1,7 +1,7 @@
 = 🚨 Incident 2026-12-21 — La ponctuation des listes réécrivait des milliers de lignes à tort
 :navtitle: Incident 2026-12-21 ponctuation des listes
-:description: Post-mortem du 21/12/2026 — la ponctuation automatique des listes réécrivait à tort 3 213 lignes sur 4 dépôts du parc ; l'option --no-list-punctuation, seule employée par writing-style, masquait le défaut
-:keywords: ponctuation des listes, punctuate_item_end, LIS-16, LIS-21, liste à gabarit fixe, nav.adoc, --no-list-punctuation, --check
+:description: Post-mortem du 21/12/2026 — la ponctuation automatique des listes réécrivait à tort 3 213 lignes sur des copies de 4 documentations réelles ; l'option --no-list-punctuation, seule employée par l'auteur, masquait le défaut
+:keywords: ponctuation des listes, punctuate_item_end, liste à gabarit fixe, nav.adoc, --no-list-punctuation, --check
 
 == 🎯 Résumé
 
@@ -9,7 +9,7 @@
 |===
 | Date | 21/12/2026, résolu le même jour
 | Versions | Défaut présent jusqu'à la 1.8.1 ; corrigé en 1.9.0 et 1.9.1
-| Impact | 3 213 lignes réécrites à tort par la seule ponctuation des listes, sur des copies de 4 dépôts : `writing-style` (244), `machine-a-concepts` (948), `corpus` (1 786), `anki-handbook` (235) ; 2 réécritures cassaient le rendu AsciiDoc
+| Impact | 3 213 lignes réécrites à tort par la seule ponctuation des listes, sur des copies de 4 documentations réelles ; 2 réécritures cassaient le rendu AsciiDoc
 | Cause | `punctuate_item_end` ponctuait tout item de liste à puces, sans regarder ni la nature de la liste ni celle de l'item
 |===
 
@@ -19,33 +19,33 @@ Lancé sans `--no-list-punctuation`, l'outil ajoutait « ; » ou « . » en 
 
 Les **réécritures fausses** tombaient dans [.underline]#7 familles# :
 
-* les **listes à gabarit fixe** de LIS‑21 (`writing-style`, page des listes) : sections « Renvois », « Points ouverts » et « Sources », entrées d'un journal sous un titre daté, fiches dont les items ouvrent sur les mêmes libellés en gras ;
-* les **items qui sont des phrases** : leur point devenait « ; », contre LIS‑16 ;
+* les **listes à gabarit fixe**, qui ne se ponctuent pas : sections « Renvois », « Points ouverts » et « Sources », entrées d'un journal sous un titre daté, fiches dont les items ouvrent sur les mêmes libellés en gras ;
+* les **items qui sont des phrases** : leur point devenait « ; », alors qu'une phrase complète finit par un point ;
 * les **menus Antora** : chaque entrée d'un `nav.adoc` recevait sa ponctuation (`xref:…[🏠 Accueil] ;`) ;
-* les **listes dans les tableaux** (cellules `a|`), que LIS‑17 dispense de ponctuation ;
+* les **listes dans les tableaux** (cellules `a|`), que la règle dispense de ponctuation ;
 * les **sous-items**, lus comme la suite de l'item parent, qui recevaient sa ponctuation à la place de la leur ;
-* un **délimiteur `====`** placé juste après une liste, devenu `====.` : le bloc d'exemple ne se fermait plus (2 cas dans `anki-handbook`) ;
+* un **délimiteur `====`** placé juste après une liste, devenu `====.` : le bloc d'exemple ne se fermait plus (2 cas) ;
 * une **citation finale** (`… sub-techniques. »`), suivie d'un point en trop : `. ».`.
 
-Piège : `writing-style`, seul dépôt à passer l'outil sur ses pages, l'appelait avec `--no-list-punctuation`. Le défaut restait donc invisible tant qu'on ne relançait pas l'outil sans cette option.
+Piège : l'auteur, seul utilisateur à passer l'outil sur ses pages, l'appelait avec `--no-list-punctuation`. Le défaut restait donc invisible tant qu'on ne relançait pas l'outil sans cette option.
 
 == 🔍 Cause
 
-`punctuate_item_end` (`french_typo/adapters/asciidoc/rules.py`) ne connaissait que la position de l'item : « ; » s'il n'est pas le dernier, « . » s'il l'est. Les règles de `writing-style` font dépendre la ponctuation de la liste (gabarit fixe ou énumération) et de l'item (fragment ou phrase), et `writing-style/scripts/check_lists.py` savait déjà reconnaître les gabarits ; l'outil qui réécrit n'en reprenait rien.
+`punctuate_item_end` (`french_typo/adapters/asciidoc/rules.py`) ne connaissait que la position de l'item : « ; » s'il n'est pas le dernier, « . » s'il l'est. La règle de ponctuation dépend de la liste (gabarit fixe ou énumération) et de l'item (fragment ou phrase), et un contrôleur de listes existant savait déjà reconnaître les gabarits ; l'outil qui réécrit n'en reprenait rien.
 
 == 🛠️ Résolution
 
 La **correction** a pris [.underline]#2 versions# :
 
-* 📦 *1.9.0* : le module `list_templates.py` reprend la détection des gabarits de `check_lists.py` (sections, titres datés dans tout fichier, libellés en gras simple ou double répétés dans au moins 2 listes de la page, titres sans égard à la casse). Les listes des tableaux et les `nav.adoc` ne sont plus ponctués. Un item qui ne commence pas par une minuscule garde son point, comme le veut LIS‑16, et une question suivie d'une glose (`? (incertaine)`) reste telle quelle. Un sous-item ou un délimiteur de bloc termine l'item qui le précède.
+* 📦 *1.9.0* : le module `list_templates.py` reprend la détection des gabarits de ce contrôleur (sections, titres datés dans tout fichier, libellés en gras simple ou double répétés dans au moins 2 listes de la page, titres sans égard à la casse). Les listes des tableaux et les `nav.adoc` ne sont plus ponctués. Un item qui ne commence pas par une minuscule garde son point, comme le veut la règle, et une question suivie d'une glose (`? (incertaine)`) reste telle quelle. Un sous-item ou un délimiteur de bloc termine l'item qui le précède.
 * 📦 *1.9.1* : un item qui finit par une phrase citée (`.»`, `.”`) ne reçoit plus rien.
 
-Après correction, il reste 24 réécritures de ponctuation sur les mêmes copies, conformes à LIS‑16 pour l'essentiel. 4 cas discutables suivent la règle de `check_lists.py` : un item qui commence par un nom de fichier ou du code compte comme un fragment.
+Après correction, il reste 24 réécritures de ponctuation sur les mêmes copies, conformes à la règle pour l'essentiel. 4 cas discutables suivent le critère du contrôleur : un item qui commence par un nom de fichier ou du code compte comme un fragment.
 
 == 📌 À retenir
 
 L'incident laisse [.underline]#3 **leçons**# :
 
 * 🧪 Un outil qui réécrit en place se mesure sur des **copies de pages réelles**, en mode `--check`, **toutes options de désactivation retirées** : l'option qu'emploie le seul utilisateur connu cache justement ce qu'elle désactive.
-* 🗂️ Avant de corriger, **classer les écarts par contexte** (section, nature de l'item, fichier) : le classement a montré que le défaut n'était pas celui qu'annonçait le `TODO.md` (LIS‑21), mais 3 défauts distincts, LIS‑16 et les `nav.adoc` compris.
-* 🔗 Quand un contrôleur du parc sait déjà reconnaître une structure, l'outil qui réécrit **reprend ses critères** plutôt que d'en inventer : les 2 outils divergent sinon sur ce qu'est un gabarit. Les 2 écarts assumés (gras simple, titres sans égard à la casse) sont inscrits au `TODO.md` de `writing-style`, pour aligner `check_lists.py`.
+* 🗂️ Avant de corriger, **classer les écarts par contexte** (section, nature de l'item, fichier) : le classement a montré que le défaut n'était pas celui qu'annonçait le `TODO.md` (les gabarits fixes), mais 3 défauts distincts, la ponctuation des phrases et les `nav.adoc` compris.
+* 🔗 Quand un contrôleur existant sait déjà reconnaître une structure, l'outil qui réécrit **reprend ses critères** plutôt que d'en inventer : les 2 outils divergent sinon sur ce qu'est un gabarit. Les 2 écarts assumés (gras simple, titres sans égard à la casse) restent à signaler à l'auteur du contrôleur, pour l'aligner.

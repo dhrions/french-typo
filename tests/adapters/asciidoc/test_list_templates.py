@@ -1,5 +1,5 @@
-"""Lists the formatter leaves unpunctuated: fixed templates (LIS-21), sentence items that
-keep their period (LIS-16) and Antora navigation files."""
+"""Lists the formatter leaves unpunctuated: fixed templates, sentence items that
+keep their period and Antora navigation files."""
 
 from french_typo.adapters.asciidoc.check import check_asciidoc_file
 from french_typo.adapters.asciidoc.formatter import format_asciidoc_file, format_asciidoc_text
@@ -101,8 +101,8 @@ def test_card_fields_repeated_twice_are_left_as_written():
 
 
 def test_bold_label_list_seen_once_is_still_punctuated():
-    # "**Sert**" opens on a capital: like check_lists.py, the item counts as a sentence
-    # and keeps its period (LIS-16).
+    # "**Sert**" opens on a capital: like the reference list checker, the item counts as a sentence
+    # and keeps its period.
     result = format_asciidoc_text("Les 3 champs :\n\n" + CARD)
     assert result.endswith(
         "* **Groupe** : les savoirs ;\n"

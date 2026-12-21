@@ -26,7 +26,7 @@ version_toml = ["pyproject.toml:project.version"]
 version_variables = ["french_typo/__init__.py:__version__"]
 branch = "main"
 # Commits gitmoji : le parser "emoji" est obligatoire ("angular" ne parse pas un en-tête
-# préfixé d'un emoji -> aucun bump, aucune erreur). Voir repos-meta/CLI_STANDARDS.md.
+# préfixé d'un emoji -> aucun bump, aucune erreur).
 commit_parser = "emoji"
 major_on_zero = false
 tag_format = "v{version}"

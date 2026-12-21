@@ -114,7 +114,7 @@ def _format_lines(
     open_delimiter = None
     # Line index -> is_last, for the last line of an item written over several lines.
     pending_item_ends = {}
-    # Lists with a fixed template (LIS-21) or inside a table keep their items as written.
+    # Lists with a fixed template or inside a table keep their items as written.
     template_items = spared_item_lines(lines) if punctuate_lists else frozenset()
 
     for i, line in enumerate(lines):
@@ -166,7 +166,7 @@ def _format_lines(
             end = _item_end(lines, i)
             after_item = lines[end + 1] if end + 1 < len(lines) else ""
             is_last = not BULLET_START.match(after_item.lstrip())
-            # A complete sentence keeps its period before the last item (LIS-16).
+            # A complete sentence keeps its period before the last item.
             sentence = is_sentence_item(line)
             if end == i:
                 formatted = punctuate_bullet_line(

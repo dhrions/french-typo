@@ -1,6 +1,6 @@
-"""Report English terms written in roman (writing-style rule TYP-14), never rewrite them.
+"""Report English terms written in roman (a style rule), never rewrite them.
 
-TYP-14: an English term is written in italics, except an acronym, a proper noun, a word that
+Rule: an English term is written in italics, except an acronym, a proper noun, a word that
 entered French usage ("thread") and a text that cannot carry italics. Telling those four cases
 apart takes judgement, so this module only *reports*, from a short list of terms the tool
 carries, and the formatter is never involved.
@@ -26,7 +26,7 @@ from french_typo.adapters.asciidoc.formatter import (
 )
 from french_typo.adapters.asciidoc.protected import mask_protected
 
-RULE_ID = "TYP-14"
+RULE_ID = "english-term"
 
 ENGLISH_TERMS = (
     "Augmentation System",
@@ -117,8 +117,8 @@ def find_roman_terms(line: str) -> list[str]:
 def _inside_quotation(text: str, match: re.Match[str], quotes: list[tuple[int, int]]) -> bool:
     """True when the match sits in a quotation that holds more than the term itself.
 
-    A quotation or the title of a source follows TYP-17 or its bibliographic style; quotes
-    enclosing exactly the term are an isolated term, which TYP-14 still governs.
+    A quotation or the title of a source follows the rule on translated quotations or its bibliographic style; quotes
+    enclosing exactly the term are an isolated term, which the English-term rule still governs.
     """
     for start, end in quotes:
         if start <= match.start() and match.end() <= end:

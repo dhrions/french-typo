@@ -32,7 +32,7 @@ from french_typo.adapters.asciidoc.switches import DISABLE_NAMES, disabled_switc
 @click.option(
     "--check",
     is_flag=True,
-    help="Liste les écarts (fichier, ligne, avant/après) et les termes anglais en romain (TYP-14) sans rien réécrire ; sort en 1 s'il y en a.",
+    help="Liste les écarts (fichier, ligne, avant/après) et les termes anglais en romain sans rien réécrire ; sort en 1 s'il y en a.",
 )
 def fix(path, nbsp, no_list_punctuation, disabled, check):
     """

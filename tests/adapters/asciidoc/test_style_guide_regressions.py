@@ -1,4 +1,4 @@
-"""Rewrites seen while checking writing-style's pages (10/12/2026 to 20/12/2026)."""
+"""Rewrites seen while checking real documentation pages (10/12/2026 to 20/12/2026)."""
 
 from french_typo.adapters.asciidoc.formatter import format_asciidoc_file
 

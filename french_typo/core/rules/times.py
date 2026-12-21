@@ -1,4 +1,4 @@
-"""Write a time of day read in a sentence as « 13 h 20 » (writing-style, TYP-16).
+"""Write a time of day read in a sentence as « 13 h 20 ».
 
 Rewritten forms:
 

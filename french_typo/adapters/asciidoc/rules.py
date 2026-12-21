@@ -38,18 +38,18 @@ def punctuate_item_end(
     if re.search(r'[:?!…](?:[ \t]|&nbsp;)*$', line):
         return line
     # A question may carry a gloss in parentheses after its mark, "... ? (libre)": it
-    # still ends as a question (writing-style's check_lists.py, QUESTION_GLOSS).
+    # still ends as a question (`QUESTION_GLOSS` in the list checker this detection mirrors).
     if re.search(r'\?(?:\s|&nbsp;)*\([^()]*\)(?:[ \t]|&nbsp;)*$', line):
         return line
     # A quoted sentence closes the item with its own mark, "... sub-techniques. »": adding
-    # '.' or ';' after the quote gave '. ».' (corpus, attack.adoc, 21/12/2026).
+    # '.' or ';' after the quote gave '. ».' (seen on a real page, 21/12/2026).
     if re.search(r'[.?!…](?:[ \t\u00a0]|&nbsp;)*[»”"](?:[ \t]|&nbsp;)*$', line):
         return line
 
-    # A complete sentence ends with '.', even before the last item (LIS-16): `sentence`
+    # A complete sentence ends with '.', even before the last item: `sentence`
     # says the item does not open on a lowercase letter. Its existing period is kept; a
-    # lowercase fragment ending with '.' still gets ';'. Each item is judged on its own, as LIS-16
-    # and writing-style's check_lists.py judge it.
+    # lowercase fragment ending with '.' still gets ';'. Each item is judged on its own, as the style rule
+    # and the list checker it mirrors judge it.
     if sentence and not is_last and re.search(r'[^.]\.[ \t]*$', line):
         return line.rstrip(" \t")
 

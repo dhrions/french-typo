@@ -11,7 +11,7 @@ def add_quote_nbsp(text):
 
     Single quotes ‹ › (nested quotations) only get one if they are already
     spaced: stuck to the word (‹concept›), they are template markers, not
-    quotes (writing-style, 10/12/2026).
+    quotes.
     """
     text = re.sub(r'«(?!&nbsp;)\s*', '«&nbsp;', text)
     text = re.sub(r'(?<!&nbsp;)\s*»', '&nbsp;»', text)

@@ -14,7 +14,7 @@ def _check(tmp_path, text):
 def test_roman_term_is_reported_with_its_line(tmp_path):
     findings = _check(tmp_path, "Intro.\n\nUne knowledge base partagée.\n")
     assert [(f.line, f.term) for f in findings] == [(3, "knowledge base")]
-    assert "TYP-14" in findings[0].render()
+    assert "english-term" in findings[0].render()
     assert ":3" in findings[0].render()
 
 
@@ -93,8 +93,8 @@ def test_cli_check_exits_1_and_counts_the_warning(tmp_path):
     assert result.exit_code == 1
     assert "+ Voir 10 km." in result.output
     assert f"{path}:3" in result.output
-    assert "TYP-14" in result.output
-    assert "2 écart(s) dans 1 fichier(s) (dont 1 avertissement(s) TYP-14)" in result.output
+    assert "english-term" in result.output
+    assert "2 écart(s) dans 1 fichier(s) (dont 1 avertissement(s) english-term)" in result.output
     assert path.read_text(encoding="utf-8") == content
 
 
@@ -103,7 +103,7 @@ def test_cli_check_warning_alone_exits_1(tmp_path):
     path.write_text("Une knowledge base.\n", encoding="utf-8")
     result = CliRunner().invoke(fix, ["--check", str(path)])
     assert result.exit_code == 1
-    assert "1 écart(s) dans 1 fichier(s) (dont 1 avertissement(s) TYP-14)" in result.output
+    assert "1 écart(s) dans 1 fichier(s) (dont 1 avertissement(s) english-term)" in result.output
 
 
 def test_cli_check_clean_with_italics(tmp_path):

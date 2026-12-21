@@ -6,7 +6,7 @@ description of the rule (French, shown in the documentation).
 """
 
 DISABLE_NAMES = {
-    "times": ("format_times_enabled", "heures écrites « 13 h 20 » (TYP-16)"),
+    "times": ("format_times_enabled", "heures écrites « 13 h 20 »"),
     "quotes": ("quotes_enabled", "espaces insécables dans les guillemets « »"),
     "double-punctuation": ("double_punctuation_enabled", "espace insécable avant « : ; ? ! »"),
     "math-signs": ("math_signs_enabled", "espaces insécables autour de + − × ÷ ="),

@@ -1,4 +1,4 @@
-"""TYP-16 in AsciiDoc: times rewritten in prose, never in code, blocks or link targets."""
+"""Times in AsciiDoc: times rewritten in prose, never in code, blocks or link targets."""
 
 from click.testing import CliRunner
 

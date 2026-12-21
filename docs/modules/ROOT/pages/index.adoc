@@ -45,6 +45,7 @@ link:https://les-unpertinents.fr/Manuscrits/Lexique%20des%20r%C3%A8gles%20typogr
 
 * xref:installation.adoc[🚀 Installation]
 * xref:usage.adoc[💻 Utilisation]
+* xref:regles-appliquees.adoc[📐 Règles appliquées]
 * xref:workflows.adoc[🔄 Workflows]
 * xref:semantic-release.adoc[📦 Semantic Release]
 * https://github.com/dhrions/french-typo/blob/main/ROADMAP.md[🗺️ Feuille de route]
