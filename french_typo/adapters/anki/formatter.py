@@ -16,6 +16,7 @@ def format_anki_html(
     percent_currency_enabled: bool = True,
     ordinal_nbsp_enabled: bool = True,
     abbreviations_enabled: bool = True,
+    digit_groups_enabled: bool = True,
 ) -> str:
     """
     Format Anki HTML content (clozes + Anki-specific rules).
@@ -40,6 +41,7 @@ def format_anki_html(
         percent_currency_enabled=percent_currency_enabled,
         ordinal_nbsp_enabled=ordinal_nbsp_enabled,
         abbreviations_enabled=abbreviations_enabled,
+        digit_groups_enabled=digit_groups_enabled,
     )
     text = format_anki_specific_rules(
         text,

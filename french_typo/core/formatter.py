@@ -28,6 +28,7 @@ def format_text(
     percent_currency_enabled: bool = True,
     ordinal_nbsp_enabled: bool = True,
     abbreviations_enabled: bool = True,
+    digit_groups_enabled: bool = True,
 ) -> str:
     """
     Apply French typography rules.
@@ -66,6 +67,9 @@ def format_text(
       (1<sup>er</sup>&nbsp;janvier, n<sup>o</sup>&nbsp;5). Independent of
       format_sup_numbers_enabled, which creates the superscripts.
     - abbreviations_enabled: after usual abbreviations (« M. Dupont », « Dr Martin »).
+    - digit_groups_enabled: between the groups of 3 digits of a number
+      (« 1 000 000 »); years, small-number lists and phone numbers in pairs
+      stay apart.
 
     The cleanups that follow the nbsp rules (no nbsp after a comma nor at the
     start of a line) always run with add_nbsp_enabled: they are safeguards,
@@ -99,6 +103,7 @@ def format_text(
             percent_currency=percent_currency_enabled,
             ordinal_nbsp=ordinal_nbsp_enabled,
             abbreviations=abbreviations_enabled,
+            digit_groups=digit_groups_enabled,
         )
         text = clean_nbsp_after_comma(text)
         text = clean_leading_nbsp(text)

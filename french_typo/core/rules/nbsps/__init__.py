@@ -7,7 +7,12 @@ in thematic modules (`punctuation`, `measures`, `words`); this module only
 declares their order.
 """
 
-from .measures import UNIT_SYMBOLS, add_percent_currency_nbsp, add_unit_nbsp
+from .measures import (
+    UNIT_SYMBOLS,
+    add_digit_group_nbsp,
+    add_percent_currency_nbsp,
+    add_unit_nbsp,
+)
 from .punctuation import add_double_punctuation_nbsp, add_math_sign_nbsp, add_quote_nbsp
 from .words import add_abbreviation_nbsp, add_numbered_reference_nbsp, add_ordinal_suffix_nbsp
 
@@ -24,6 +29,7 @@ NBSP_FAMILIES = (
     ("double_punctuation", add_double_punctuation_nbsp),
     ("math_signs", add_math_sign_nbsp),
     ("numbered_references", add_numbered_reference_nbsp),
+    ("digit_groups", add_digit_group_nbsp),
     ("units", add_unit_nbsp),
     ("percent_currency", add_percent_currency_nbsp),
     ("ordinal_nbsp", add_ordinal_suffix_nbsp),
@@ -38,6 +44,7 @@ def add_nbsp(
     double_punctuation=True,
     math_signs=True,
     numbered_references=True,
+    digit_groups=True,
     units=True,
     percent_currency=True,
     ordinal_nbsp=True,
@@ -53,6 +60,7 @@ def add_nbsp(
         "double_punctuation": double_punctuation,
         "math_signs": math_signs,
         "numbered_references": numbered_references,
+        "digit_groups": digit_groups,
         "units": units,
         "percent_currency": percent_currency,
         "ordinal_nbsp": ordinal_nbsp,

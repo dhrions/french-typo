@@ -41,6 +41,11 @@ CASES = {
         "M.&nbsp;Dupont, {{c1::Dr&nbsp;Martin}}",
         "M. Dupont, {{c1::Dr Martin}}",
     ),
+    "digit_groups_enabled": (
+        "{{c1::1 000 000}} habitants, en 2026 2027",
+        "{{c1::1&nbsp;000&nbsp;000}} habitants, en 2026 2027",
+        "{{c1::1 000 000}} habitants, en 2026 2027",
+    ),
     "math_signs_enabled": ("x = {{c1::3}}", "x =&nbsp;{{c1::3}}", "x = {{c1::3}}"),
     "numbered_references_enabled": (
         "{{c1::article 3}}, § 2",

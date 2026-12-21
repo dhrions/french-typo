@@ -9,6 +9,8 @@ named here:
   hours rule took its « h » for an hour.
 - ``{{c1::5}} km`` keeps the nbsp the units rule puts after the cloze (the
   cloze cleanup used to remove it).
+- ``1 000 000`` gets a nbsp between its groups of digits (new digit_groups
+  family).
 """
 
 import pytest
@@ -28,7 +30,7 @@ CASES = [
     ('x = 3 ± 2', 'x =&nbsp;3 ±&nbsp;2'),
     ('Il est 2h30, à 10 cm, 50 %, 10 $', 'Il est 2&nbsp;h30, à 10&nbsp;cm, 50&nbsp;%, 10&nbsp;$'),
     ('Quoi ?! Vraiment ? !', 'Quoi ?! Vraiment ? !'),
-    ('<i>Louis XIV</i> : roi, 1 000 000 habitants', '<i>Louis XIV</i>&nbsp;: roi, 1 000 000 habitants'),
+    ('<i>Louis XIV</i> : roi, 1 000 000 habitants', '<i>Louis XIV</i>&nbsp;: roi, 1&nbsp;000&nbsp;000 habitants'),
     ('Lien <a href="https://x.fr/a%C3%A9">ici</a> : voir', 'Lien <a href="https://x.fr/a%C3%A9">ici</a>&nbsp;: voir'),
     ('{{c1::Napoléon}} : empereur ; {{c2::1804}}', '{{c1::Napoléon}}&nbsp;: empereur&nbsp;; {{c2::1804}}'),
     ('  début ; fin   ', 'début&nbsp;; fin'),

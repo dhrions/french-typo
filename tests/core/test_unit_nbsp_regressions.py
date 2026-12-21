@@ -52,7 +52,7 @@ def test_real_units_keep_their_nbsp(text, expected):
     "text, expected",
     [
         ("3 hommes à 13 h 20", "3 hommes à 13&nbsp;h&nbsp;20"),
-        ("1 000 habitants, 2h30", "1 000 habitants, 2&nbsp;h&nbsp;30"),
+        ("1 000 habitants, 2h30", "1&nbsp;000 habitants, 2&nbsp;h&nbsp;30"),
     ],
 )
 def test_hours_with_the_times_rule(text, expected):

@@ -47,3 +47,24 @@ def add_percent_currency_nbsp(text):
     # A multiplier may precede the currency (« 60 M€ », « 2 k€ », « 1 Md€ »).
     text = re.sub(r'(\d)\s*((?:k|M|Md)?(?:€|\$))', r'\1&nbsp;\2', text)
     return text
+
+
+# A number written in groups of 3 digits (« 1 000 000 »). The first group has
+# 1 to 3 digits and starts the number, every following group has exactly 3,
+# so that what is not one number stays apart: 2 years (« 2026 2027 », « en
+# 2026 100 personnes »), a list of small numbers (« 1 2 3 »), a phone number
+# in pairs (« 01 23 45 67 89 »), an ISBN or an identifier (« A320 000 »,
+# whose first group does not start the number). A number right after
+# another number and a space does not start one either (« 0800 123 456 »).
+# The decimals of « 3,141 592 » are grouped the same way, from the comma.
+_DIGIT_GROUPS_PATTERN = re.compile(r'(?<!\w)(?<!\d )\d{1,3}(?: \d{3})+(?!\d)')
+
+
+def add_digit_group_nbsp(text):
+    """
+    Non-breaking space between the groups of 3 digits of a number
+    (« 1 000 000 » → « 1&nbsp;000&nbsp;000 »), so a number is never cut at
+    the end of a line. Only ordinary spaces are turned: an author's nbsp or
+    narrow nbsp already does the job.
+    """
+    return _DIGIT_GROUPS_PATTERN.sub(lambda m: m.group(0).replace(' ', '&nbsp;'), text)
