@@ -152,7 +152,10 @@ def test_is_sentence_item():
     assert is_sentence_item("* ☑ _Le_ cas.")
     assert is_sentence_item("* ❌ **Amorce vide** — la carte est floue.")
     assert not is_sentence_item("* la règle.")
-    assert not is_sentence_item("* 3 règles.")
+    assert not is_sentence_item("* « la règle ».")
+    assert not is_sentence_item("* xref:a.adoc[A].")
+    assert is_sentence_item("* 3 règles.")
+    assert is_sentence_item("* **1** : IDX dit le public.")
 
 
 # D4: Antora navigation file
@@ -204,3 +207,69 @@ def test_example_block_delimiter_is_not_punctuated():
     assert format_asciidoc_text(content) == (
         "[NOTE]\n====\n* premier point ;\n* second point.\n====\n"
     )
+
+
+# Follow-up: tables, glossed questions, digit openings, single-star labels, case
+
+
+def test_list_inside_a_table_is_left_as_written():
+    content = (
+        '[cols="1,2"]\n'
+        "|===\n"
+        "|Notions\n"
+        "a|\n"
+        "* xref:notions.adoc#cle[clé]\n"
+        "* xref:notions.adoc#crc[CRC]\n"
+        "|===\n"
+    )
+    assert format_asciidoc_text(content) == content
+
+
+def test_list_inside_a_nested_or_csv_table_is_left_as_written():
+    content = "|===\na|\n!===\n!x\n!===\n* un\n* deux\n|===\n\n,===\n* trois\n* quatre\n,===\n"
+    assert format_asciidoc_text(content) == content
+
+
+def test_list_after_a_table_is_punctuated_again():
+    content = "|===\n|a\n|===\n\nLes 2 points :\n\n* un\n* deux\n"
+    assert format_asciidoc_text(content).endswith("* un ;\n* deux.\n")
+
+
+def test_question_with_a_gloss_is_left_alone():
+    content = (
+        f"Les 2 questions{NBSP}:\n"
+        "\n"
+        f"* l’issue reste-t-elle ouverte{NBSP}? (incertaine)\n"
+        f"* ne produit-elle rien{NBSP}? (improductive)\n"
+    )
+    assert format_asciidoc_text(content) == content
+    assert format_asciidoc_text(content, add_nbsp=True) == content
+
+
+def test_digit_opening_item_keeps_its_period():
+    content = (
+        "Les 2 réponses :\n"
+        "\n"
+        "* **1** : IDX:12-13 dit le public.\n"
+        "* **2** : NOT donne un seul mot par notion.\n"
+    )
+    assert format_asciidoc_text(content) == content
+
+
+def test_single_star_labels_repeated_twice_are_left_as_written():
+    entry = (
+        "* *Passage* : `coup.adoc:99` : « Le saut est un coup. »\n"
+        "* *Correction* : retirer la phrase\n"
+    )
+    content = "=== Constat 1\n\n" + entry + "\n=== Constat 2\n\n" + entry
+    assert format_asciidoc_text(content) == content
+
+
+def test_lowercase_sources_title_is_a_template_section():
+    content = (
+        "= Les sources\n"
+        "\n"
+        "* https://arxiv.org/pdf/2011.13845[Aberdein, A., « Dialogue Types » (2020)^]\n"
+        "* https://en.wikipedia.org/wiki/Debate[Wikipédia, « Debate »^]\n"
+    )
+    assert format_asciidoc_text(content) == content

@@ -37,10 +37,14 @@ def punctuate_item_end(
     # 'possibilité ?.' (notes-videos, 2026-11-01).
     if re.search(r'[:?!…](?:[ \t]|&nbsp;)*$', line):
         return line
+    # A question may carry a gloss in parentheses after its mark, "... ? (libre)": it
+    # still ends as a question (writing-style's check_lists.py, QUESTION_GLOSS).
+    if re.search(r'\?(?:\s|&nbsp;)*\([^()]*\)(?:[ \t]|&nbsp;)*$', line):
+        return line
 
     # A complete sentence ends with '.', even before the last item (LIS-16): `sentence`
-    # says the item opens on an uppercase letter. Its existing period is kept; a lowercase
-    # fragment ending with '.' still gets ';'. Each item is judged on its own, as LIS-16
+    # says the item does not open on a lowercase letter. Its existing period is kept; a
+    # lowercase fragment ending with '.' still gets ';'. Each item is judged on its own, as LIS-16
     # and writing-style's check_lists.py judge it.
     if sentence and not is_last and re.search(r'[^.]\.[ \t]*$', line):
         return line.rstrip(" \t")

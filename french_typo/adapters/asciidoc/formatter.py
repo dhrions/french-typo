@@ -7,7 +7,7 @@ from french_typo.adapters.asciidoc.rules import punctuate_bullet_line, punctuate
 from french_typo.adapters.asciidoc.list_templates import (
     is_navigation_file,
     is_sentence_item,
-    template_item_lines,
+    spared_item_lines,
 )
 
 IGNORED_PREFIXES = ("//",)
@@ -60,7 +60,7 @@ def _format_prose(
 # A nested item ("** x", "- x", ". x") or the delimiter of an example, sidebar, quote or
 # open block, or of a table, ends the text of the item above it: punctuating it as that
 # item's last line gave "====." and replaced the period of a nested item.
-ITEM_BOUNDARY = re.compile(r'^(?:(?:\*+|-|\.+)\s|(?:={4,}|\*{4,}|_{4,}|--|\|===)$)')
+ITEM_BOUNDARY = re.compile(r'^(?:(?:\*+|-|\.+)\s|(?:={4,}|\*{4,}|_{4,}|--|[|,:!]={3,})$)')
 
 
 def _item_end(lines: list, start: int) -> int:
@@ -97,8 +97,8 @@ def _format_lines(lines: list, *, add_nbsp: bool, punctuate_lists: bool = True) 
     open_delimiter = None
     # Line index -> is_last, for the last line of an item written over several lines.
     pending_item_ends = {}
-    # Lists with a fixed template keep their items as written (LIS-21).
-    template_items = template_item_lines(lines) if punctuate_lists else frozenset()
+    # Lists with a fixed template (LIS-21) or inside a table keep their items as written.
+    template_items = spared_item_lines(lines) if punctuate_lists else frozenset()
 
     for i, line in enumerate(lines):
         # Ligne vide → conservée telle quelle
