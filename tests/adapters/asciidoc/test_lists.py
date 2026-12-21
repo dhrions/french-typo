@@ -136,3 +136,19 @@ def test_list_punctuation_can_be_disabled(tmp_path):
     format_asciidoc_file(path, punctuate_lists=False)
 
     assert path.read_text(encoding="utf-8") == content
+
+
+def test_item_ending_with_a_quoted_sentence_gets_no_extra_punctuation():
+    # corpus, attack.adoc, 21/12/2026: the last item gave '. ».'.
+    for line in (
+        "* il dit : « Within ATT&CK, procedures are sub-techniques. »",
+        "* il dit : « Within ATT&CK, procedures are sub-techniques. »",
+        "* il demande : « Est-ce fini ?&nbsp;»",
+        "* he said “it ends here.”",
+    ):
+        assert punctuate_bullet_line(line, is_last=True) == line
+        assert punctuate_bullet_line(line, is_last=False) == line
+
+
+def test_item_ending_with_a_quoted_fragment_is_still_punctuated():
+    assert punctuate_bullet_line("* le mot « gabarit »", is_last=True) == "* le mot « gabarit »."

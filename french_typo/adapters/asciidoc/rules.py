@@ -41,6 +41,10 @@ def punctuate_item_end(
     # still ends as a question (writing-style's check_lists.py, QUESTION_GLOSS).
     if re.search(r'\?(?:\s|&nbsp;)*\([^()]*\)(?:[ \t]|&nbsp;)*$', line):
         return line
+    # A quoted sentence closes the item with its own mark, "... sub-techniques. »": adding
+    # '.' or ';' after the quote gave '. ».' (corpus, attack.adoc, 21/12/2026).
+    if re.search(r'[.?!…](?:[ \t\u00a0]|&nbsp;)*[»”"](?:[ \t]|&nbsp;)*$', line):
+        return line
 
     # A complete sentence ends with '.', even before the last item (LIS-16): `sentence`
     # says the item does not open on a lowercase letter. Its existing period is kept; a
