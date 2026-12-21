@@ -79,7 +79,7 @@ def test_forwards_every_rule_switch_of_format_text():
     core = inspect.signature(format_text).parameters
     anki = inspect.signature(format_anki_html).parameters
     switches = {name for name in core if name.endswith("_enabled")}
-    switches -= {"add_nbsp_enabled", "format_times_enabled"}
+    switches -= {"add_nbsp_enabled", "format_times_enabled", "format_dates_enabled"}
     assert switches <= set(anki)
     assert all(anki[name].default is True for name in switches)
     assert set(CASES) == switches

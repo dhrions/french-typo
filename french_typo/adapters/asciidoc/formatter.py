@@ -2,10 +2,11 @@ from pathlib import Path
 import re
 from typing import Mapping, Optional
 
-from french_typo.core.formatter import format_text
-from french_typo.adapters.asciidoc.protected import mask_protected, restore_protected
+from french_typo.adapters.asciidoc.prose import NBSP, NBSP_ENTITY
+from french_typo.adapters.asciidoc.prose import format_prose as _format_prose
 from french_typo.adapters.asciidoc.rules import punctuate_bullet_line, punctuate_item_end
 from french_typo.adapters.asciidoc.list_templates import (
+    DATED_ENTRY,
     is_navigation_file,
     is_sentence_item,
     spared_item_lines,
@@ -17,55 +18,13 @@ INTRO_LINE = re.compile(r'.+:\s*$')
 # Delimiters of blocks whose content is not prose: listing, literal, passthrough
 # (a `[stem]` formula lives in a `++++` block).
 VERBATIM_DELIMITERS = ("----", "....", "++++")
-# The core engine writes superscripts as HTML, which Asciidoctor displays verbatim:
-# AsciiDoc has its own syntax (`1^er^`).
-HTML_SUP = re.compile(r'<sup>(.*?)</sup>')
 # A line that is only block attributes (`[cols="1h,2,2"]`, `[[anchor]]`) is read by
 # Asciidoctor, not by a reader: `1h` is a column spec, not an hour.
 BLOCK_ATTRIBUTES = re.compile(r'^\[[^\]]*\]\]?\s*$')
 # An attribute entry: its value goes verbatim into the HTML (`<meta>` for
 # `:description:`), where `2^e^` would show its carets. Times are left alone there too: a
-# value such as `:revdate: 2026-12-11 13:20` is data.
+# value such as `:revdate: 2026-12-11 13:20` is data, and so are its dates.
 ATTRIBUTE_ENTRY = re.compile(r'^(:[\w-]+:)(.*)$')
-LEADING_SPACES = re.compile(r'^[ \t]*')
-# The core engine spells a non-breaking space '&nbsp;' (its lookarounds rely on it);
-# AsciiDoc source carries the character itself, readable and rendered as is.
-NBSP = "\u00a0"
-NBSP_ENTITY = "&nbsp;"
-
-
-def _format_prose(
-    line: str,
-    *,
-    add_nbsp: bool,
-    superscripts: bool = True,
-    times: bool = True,
-    switches: Optional[Mapping[str, bool]] = None,
-) -> str:
-    """Apply the core rules to a line, leaving formulas, URLs, macro targets and code alone.
-
-    The leading indentation is kept: it carries the continuation of a list item, or a
-    literal paragraph. `switches` are `format_text` keywords (`quotes_enabled=False`...);
-    a rule this function already turns off for the line stays off.
-    """
-    switches = dict(switches or {})
-    superscripts = superscripts and switches.pop("format_sup_numbers_enabled", True)
-    times = times and switches.pop("format_times_enabled", True)
-    indent = LEADING_SPACES.match(line).group(0)
-    masked, spans = mask_protected(line[len(indent):])
-    # The conversion happens after masking, so inline code such as `&nbsp;` is never touched.
-    masked = masked.replace(NBSP, NBSP_ENTITY)
-    formatted = format_text(
-        masked,
-        add_nbsp_enabled=add_nbsp,
-        format_sup_numbers_enabled=superscripts,
-        keep_existing_nbsp=True,
-        format_times_enabled=times,
-        **switches,
-    )
-    formatted = HTML_SUP.sub(r'^\1^', formatted)
-    formatted = formatted.replace(NBSP_ENTITY, NBSP)
-    return indent + restore_protected(formatted, spans)
 
 
 # A nested item ("** x", "- x", ". x") or the delimiter of an example, sidebar, quote or
@@ -143,23 +102,29 @@ def _format_lines(
         attribute = ATTRIBUTE_ENTRY.match(line)
         if attribute:
             name, value = attribute.groups()
+            if not value.strip():
+                result.append(line)
+                continue
             result.append(name + _format_prose(
-                value, add_nbsp=add_nbsp, superscripts=False, times=False, switches=switches
-            )
-                          if value.strip() else line)
+                value, add_nbsp=add_nbsp, superscripts=False, times_and_dates=False,
+                switches=switches,
+            ))
             continue
 
         next_line = lines[i + 1] if i + 1 < len(lines) else ""
+        # A journal entry heading ("== 2026-12-14 · ...") follows its template, date included.
+        line_switches = {**(switches or {}), "format_dates_enabled": False} \
+            if DATED_ENTRY.match(line) else switches
 
         # 🔹 Règle : ligne introductive avant une liste
         if INTRO_LINE.match(line) and BULLET_START.match(next_line):
-            formatted = _format_prose(line, add_nbsp=add_nbsp, switches=switches)
+            formatted = _format_prose(line, add_nbsp=add_nbsp, switches=line_switches)
             result.append(formatted)
             result.append("")
             continue
 
         # 1. Typographie générale
-        formatted = _format_prose(line, add_nbsp=add_nbsp, switches=switches)
+        formatted = _format_prose(line, add_nbsp=add_nbsp, switches=line_switches)
 
         # 2. Règles spécifiques aux listes AsciiDoc
         if punctuate_lists and BULLET_START.match(formatted) and i not in template_items:

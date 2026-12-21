@@ -2,7 +2,7 @@ import click
 from pathlib import Path
 from french_typo import __version__
 from french_typo.adapters.asciidoc.check import check_asciidoc_file
-from french_typo.adapters.asciidoc.english_terms import RULE_ID, check_english_terms
+from french_typo.adapters.asciidoc import date_letters, english_terms
 from french_typo.adapters.asciidoc.formatter import format_asciidoc_file
 from french_typo.adapters.asciidoc.switches import DISABLE_NAMES, disabled_switches
 
@@ -32,7 +32,7 @@ from french_typo.adapters.asciidoc.switches import DISABLE_NAMES, disabled_switc
 @click.option(
     "--check",
     is_flag=True,
-    help="Liste les écarts (fichier, ligne, avant/après) et les termes anglais en romain sans rien réécrire ; sort en 1 s'il y en a.",
+    help="Liste les écarts (fichier, ligne, avant/après), les termes anglais en romain et les dates en toutes lettres sans rien réécrire ; sort en 1 s'il y en a.",
 )
 def fix(path, nbsp, no_list_punctuation, disabled, check):
     """
@@ -58,17 +58,21 @@ def fix(path, nbsp, no_list_punctuation, disabled, check):
         return
 
     discrepancies = [d for file in files for d in check_asciidoc_file(file, **options)]
-    warnings = [w for file in files for w in check_english_terms(file)]
-    findings = [*discrepancies, *warnings]
+    # Warnings: reported, never rewritten.
+    warnings = [
+        (english_terms.RULE_ID, [w for f in files for w in english_terms.check_english_terms(f)]),
+        (date_letters.RULE_ID, [w for f in files for w in date_letters.check_dates_in_letters(f)]),
+    ]
+    findings = [*discrepancies, *(w for _, found in warnings for w in found)]
     for finding in findings:
         click.echo(finding.render())
     if findings:
         summary = f"{len(findings)} écart(s) dans {len({f.path for f in findings})} fichier(s)"
-        if warnings:
-            summary += f" (dont {len(warnings)} avertissement(s) {RULE_ID})"
+        counts = [f"{len(found)} avertissement(s) {rule}" for rule, found in warnings if found]
+        if counts:
+            summary += f" (dont {', '.join(counts)})"
         click.echo(summary)
         raise SystemExit(1)
-
 
 if __name__ == "__main__":
     fix()

@@ -10,6 +10,7 @@ NBSP = " "
 # The nbsp families need --nbsp to act.
 CASES = {
     "times": ("Rendez-vous à 13h20.", f"Rendez-vous à 13{NBSP}h{NBSP}20.", f"Rendez-vous à 13{NBSP}h20."),
+    "dates": ("Fait le 2026-12-21.", "Fait le 21/12/2026.", "Fait le 2026-12-21."),
     "quotes": ("Il dit «bonjour».", f"Il dit «{NBSP}bonjour{NBSP}».", "Il dit «bonjour»."),
     "double-punctuation": ("Pourquoi ?", f"Pourquoi{NBSP}?", "Pourquoi ?"),
     "math-signs": ("Soit 2 + 3 = 5.", f"Soit 2 + 3 ={NBSP}5.", "Soit 2 + 3 = 5."),
@@ -18,7 +19,7 @@ CASES = {
     "roman-numerals": ("Sous Louis XIV, rien.", f"Sous Louis{NBSP}XIV, rien.", "Sous Louis XIV, rien."),
     "units": ("Il pèse 10 kg.", f"Il pèse 10{NBSP}kg.", "Il pèse 10 kg."),
     "percent-currency": ("Il paie 50 €.", f"Il paie 50{NBSP}€.", "Il paie 50 €."),
-    "ordinal-nbsp": ("Le 1er mai.", f"Le 1^er^{NBSP}mai.", "Le 1^er^ mai."),
+    "ordinal-nbsp": ("Au 1er rang.", f"Au 1^er^{NBSP}rang.", "Au 1^er^ rang."),
     "abbreviations": ("M. Dupont arrive.", f"M.{NBSP}Dupont arrive.", "M. Dupont arrive."),
     "superscripts": ("Le 2e étage.", f"Le 2^e^{NBSP}étage.", "Le 2e étage."),
     "useless-spaces": ("Deux  espaces ici.", "Deux espaces ici.", "Deux  espaces ici."),
@@ -90,3 +91,16 @@ def test_unknown_name_is_rejected(tmp_path):
     assert result.exit_code != 0
     assert "nope" in result.output
     assert page.read_text(encoding="utf-8") == "Voir 10 KM.\n"
+
+
+@pytest.mark.parametrize("name", ["superscripts", "times", "dates"])
+def test_disable_with_an_attribute_entry(tmp_path, name):
+    # The attribute entry turns these rules off on its own: disabling them as well used to
+    # pass the switch twice to the core engine and crash.
+    page = tmp_path / "p.adoc"
+    page.write_text(":description: Le 1er à 13:20 le 2026-12-21.\nTexte.\n", encoding="utf-8")
+
+    result = CliRunner().invoke(fix, ["--check", "--disable", name, str(page)])
+
+    assert result.exception is None or isinstance(result.exception, SystemExit)
+    assert result.exit_code == 0

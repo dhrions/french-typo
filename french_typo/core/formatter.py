@@ -8,6 +8,7 @@ from .rules import (
     clean_nbsp_after_comma,
     clean_leading_nbsp,
     format_times,
+    format_dates,
 )
 
 
@@ -30,6 +31,7 @@ def format_text(
     abbreviations_enabled: bool = True,
     digit_groups_enabled: bool = True,
     roman_numerals_enabled: bool = True,
+    format_dates_enabled: bool = False,
 ) -> str:
     """
     Apply French typography rules.
@@ -46,6 +48,8 @@ def format_text(
       Anki HTML carries stray ones and keeps the cleanup.
     - format_times_enabled: write times as « 13 h 20 » (see `rules.times`). Off by default: only the AsciiDoc adapter turns it on,
       on prose, after masking the code where timestamps copied from a log live.
+    - format_dates_enabled: write ISO dates as « 27/11/2026 » (see `rules.dates`). Off by
+      default, for the same reason as format_times_enabled.
 
     Rule switches, all on by default (current behaviour); each one, set to
     False, removes exactly its family's effect:
@@ -91,6 +95,9 @@ def format_text(
         text = normalize_units(text)
     if format_sup_numbers_enabled:
         text = format_sup_numbers(text)
+    if format_dates_enabled:
+        # Before times: a datetime (`2026-12-11 13:20`) is recognised while still ISO.
+        text = format_dates(text)
     if format_times_enabled:
         text = format_times(text, nbsp=add_nbsp_enabled)
 
