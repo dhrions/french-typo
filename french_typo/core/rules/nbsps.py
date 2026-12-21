@@ -1,126 +1,168 @@
+"""Non-breaking spaces (&nbsp;), one function per rule family.
+
+`add_nbsp` chains the families in a fixed order; the order matters (e.g. the
+hours rule must run before the units rule, the ordinal rule after the
+punctuation rules). Each family is also usable on its own.
+"""
+
 import re
 
+
 def remove_all_nbsp(text):
-    """Supprime toutes les occurrences de &nbsp; dans le texte."""
+    """Turn every &nbsp; of the text into an ordinary space."""
     return text.replace('&nbsp;', ' ')
 
-def add_ordinal_suffix_nbsp(text):
-    """
-    Ajoute les espaces insécables autour des suffixes ordinaux au format HTML
-    (n<sup>o</sup>, <sup>er</sup>, <sup>e</sup>, <sup>d</sup>), y compris
-    lorsqu'ils sont suivis d'une balise cloze Anki ({{...}}).
-    """
-    # Gestion spécifique de n<sup>o</sup> suivi d'un chiffre ou d'une balise Anki
-    text = re.sub(r'(n<sup>o)&nbsp;<\/sup>(\{\{.*?\}\})', r'\1</sup>&nbsp;\2', text)
-    text = re.sub(r'(n<sup>o<\/sup>)(\{\{.*?\}\})', r'\1&nbsp;\2', text)
-    text = re.sub(r'(n<sup>o<\/sup>)(\s*)(\d+)', r'\1&nbsp;\3', text)
 
-    # Espace insécable après les suffixes ordinaux au format HTML
-    text = re.sub(r'(<sup>er<\/sup>|<sup>o<\/sup>|<sup>e<\/sup>|<sup>d<\/sup>)\s+', r'\1&nbsp;', text)
+def add_quote_nbsp(text):
+    """
+    Non-breaking space inside French quotes: after « and before » (idempotent:
+    an existing &nbsp; is not doubled).
 
+    Single quotes ‹ › (nested quotations) only get one if they are already
+    spaced: stuck to the word (‹concept›), they are template markers, not
+    quotes (writing-style, 10/12/2026).
+    """
+    text = re.sub(r'«(?!&nbsp;)\s*', '«&nbsp;', text)
+    text = re.sub(r'(?<!&nbsp;)\s*»', '&nbsp;»', text)
+    text = re.sub(r'‹\s+', '‹&nbsp;', text)
+    text = re.sub(r'\s+›', '&nbsp;›', text)
     return text
 
 
-# Abréviations usuelles devant rester solidaires du mot qui les suit
-# (titres de civilité, Saint/Sainte, raisons sociales). Les formes avec point
-# final (`M.`, `MM.`) et sans point (`Mme`, `Dr`...) suivent l'usage français :
-# le point ne subsiste que si l'abréviation ne se termine pas par la dernière
-# lettre du mot complet.
-_ABBREVIATIONS = r'M{1,2}\.|Mmes?|Mlles?|Dr|Pr|Ste?|Cie|Éts'
-_ABBREVIATION_PATTERN = re.compile(rf'\b({_ABBREVIATIONS})\s+(?=\w)')
-
-
-def add_abbreviation_nbsp(text):
+def add_double_punctuation_nbsp(text):
     """
-    Ajoute un espace insécable entre une abréviation usuelle et le mot suivant
-    (« M. Dupont », « Dr Martin », « St Étienne »), pour éviter que
-    l'abréviation ne se retrouve seule en fin de ligne.
-
-    Idempotent : une abréviation déjà suivie de `&nbsp;` n'est plus suivie d'une
-    espace, donc n'est pas rematchée.
+    Non-breaking space before the double punctuation marks ? ! : ; when a
+    space precedes them. "?!" and "? !" are left untouched.
     """
-    return _ABBREVIATION_PATTERN.sub(r'\1&nbsp;', text)
-
-
-def add_nbsp(text):
-    """
-    Ajoute des espaces insécables selon les règles typographiques françaises.
-    """
-    # Espace insécable après les guillemets ouvrants (idempotent : ne double pas
-    # le nbsp si le texte a déjà été formaté)
-    text = re.sub(r'«(?!&nbsp;)\s*', '«&nbsp;', text)
-    # Espace insécable avant les guillemets fermants (idempotent)
-    text = re.sub(r'(?<!&nbsp;)\s*»', '&nbsp;»', text)
-    # Idem pour les guillemets simples ‹ › (citations imbriquées), mais seulement
-    # s'ils sont déjà espacés : collés au mot (‹concept›), ce sont des repères de
-    # gabarit, pas des guillemets (writing-style, 10/12/2026)
-    text = re.sub(r'‹\s+', '‹&nbsp;', text)
-    text = re.sub(r'\s+›', '&nbsp;›', text)
-
-    # On traite d'abord les cas spéciaux "?!" et "? !" en les marquant temporairement
+    # Mask the special cases "?!" and "? !" while the rules run
     text = text.replace('?!', '___QUESTION_EXCLAMATION___')
     text = text.replace('? !', '___QUESTION_ESPACE_EXCLAMATION___')
 
-    # Espace insécable avant les signes de ponctuation doubles
     text = re.sub(r'\s+\?', '&nbsp;?', text)
     text = re.sub(r'\s+!', '&nbsp;!', text)
     text = re.sub(r'\s+:', '&nbsp;:', text)
     text = re.sub(r'\s+;', '&nbsp;;', text)
 
-    # On rétablit les cas spéciaux
     text = text.replace('___QUESTION_EXCLAMATION___', '?!')
     text = text.replace('___QUESTION_ESPACE_EXCLAMATION___', '? !')
+    return text
 
-    # Espace insécable après ± et = (signe mathématique isolé, ex: « x = 3 »).
-    # Exclut le cas où le '=' est un marqueur de titre AsciiDoc (« = Titre »,
-    # « == Sous-titre »...) : dans ce cas, tout ce qui précède le signe sur la
-    # ligne courante n'est que d'autres '='. Un lookbehind à largeur fixe ne
-    # suffit pas ici (1 à 6 niveaux de titre) ; on passe donc par un callback
-    # qui inspecte le préfixe de la ligne au moment du match.
-    def _replace_math_sign(match, *, sign, source):
-        prefix = source[:match.start()]
-        line_start = prefix.rfind('\n') + 1
-        before_on_line = prefix[line_start:]
-        if sign == '=' and re.fullmatch(r'=*', before_on_line):
-            return match.group(0)
-        return f'{sign}&nbsp;'
 
+def _replace_math_sign(match, *, sign, source):
+    # An AsciiDoc heading marker (« = Title », « == Subtitle »...) is not a
+    # math sign: everything before it on the current line is other '='. A
+    # fixed-width lookbehind cannot express 1 to 6 heading levels, hence this
+    # callback that inspects the line prefix at match time.
+    prefix = source[:match.start()]
+    line_start = prefix.rfind('\n') + 1
+    before_on_line = prefix[line_start:]
+    if sign == '=' and re.fullmatch(r'=*', before_on_line):
+        return match.group(0)
+    return f'{sign}&nbsp;'
+
+
+def add_math_sign_nbsp(text):
+    """
+    Non-breaking space after an isolated ± or = (« x = 3 »), except after an
+    AsciiDoc heading marker.
+    """
     for sign in ['±', '=']:
         pattern = re.compile(rf'{re.escape(sign)}\s+')
         text = pattern.sub(
             lambda m, sign=sign, source=text: _replace_math_sign(m, sign=sign, source=source),
             text,
         )
+    return text
 
-    # Espace insécable pour les mots clés suivis d'un chiffre
+
+def add_numbered_reference_nbsp(text):
+    """
+    Non-breaking space between a reference keyword and its number
+    (« article 3 », « coef. 2 », « partie 1 ») and after § (« § 2 »).
+    """
     keywords = r'article|coef\.|partie'
     text = re.sub(rf'\b({keywords})\s+(\d+)', r'\1&nbsp;\2', text, flags=re.IGNORECASE)
-
-    # Espace insécable pour § suivi d'un chiffre
     text = re.sub(r'§\s*(\d+)', r'§&nbsp;\1', text)
+    return text
 
-    # Espace insécable pour les heures (ex: 2h, 2h30, 2h45min)
+
+def add_unit_nbsp(text):
+    """
+    Non-breaking space between a number and its unit: hours (« 2 h »,
+    « 2 h30 ») then units of measure (« 10 cm », « 20 km »).
+    """
     text = re.sub(r'(\d+)\s*(h)(\d*)', r'\1&nbsp;\2\3', text)
 
-    # Espace insécable entre un chiffre et une unité de mesure (ex: 10 cm, 20 km)
     units = r'cm|km|m|g|kg|L|h|min|s|°C'
-    # Une unité suivie d'un trait d'union et d'un chiffre fait partie d'un
-    # identifiant (« 61 L‑16 », la règle L‑16), pas d'une mesure.
+    # A unit followed by a hyphen and a digit belongs to an identifier
+    # (« 61 L‑16 », the rule L‑16), not to a measure.
     text = re.sub(
         rf'(\d)\s*({units})\b(?![‑-]\d)', r'\1&nbsp;\2', text, flags=re.IGNORECASE
     )
+    return text
 
-    # Espace insécable entre un chiffre et un symbole (ex: 10 %, 50 €, 10 $).
-    # Le '%' est traité à part des deux autres : un '%' suivi de deux
-    # caractères hexadécimaux (%5D, %C3...) est la signature d'un octet
-    # d'URL-encoding, jamais un pourcentage français — quel que soit ce qui
-    # précède le chiffre (un %XX isolé comme dans un paramètre de requête,
-    # ou un %XX%YY chaîné comme dans un caractère accentué encodé).
+
+def add_percent_currency_nbsp(text):
+    """
+    Non-breaking space between a number and %, € or $ (« 10 % », « 50 € »).
+
+    A '%' followed by two hex digits (%5D, %C3...) is a URL-encoded byte,
+    never a French percentage, whatever precedes the digit (an isolated %XX in
+    a query parameter, or chained %XX%YY for an encoded accented letter).
+    """
     text = re.sub(r'(\d)\s*(%)(?![0-9A-Fa-f]{2})', r'\1&nbsp;\2', text)
     text = re.sub(r'(\d)\s*(€|\$)', r'\1&nbsp;\2', text)
+    return text
 
-    text = add_ordinal_suffix_nbsp(text)
-    text = add_abbreviation_nbsp(text)
+
+def add_ordinal_suffix_nbsp(text):
+    """
+    Non-breaking space after the HTML ordinal suffixes (n<sup>o</sup>,
+    <sup>er</sup>, <sup>e</sup>, <sup>d</sup>), including when an Anki cloze
+    ({{...}}) follows.
+    """
+    # n<sup>o</sup> followed by a digit or an Anki cloze
+    text = re.sub(r'(n<sup>o)&nbsp;<\/sup>(\{\{.*?\}\})', r'\1</sup>&nbsp;\2', text)
+    text = re.sub(r'(n<sup>o<\/sup>)(\{\{.*?\}\})', r'\1&nbsp;\2', text)
+    text = re.sub(r'(n<sup>o<\/sup>)(\s*)(\d+)', r'\1&nbsp;\3', text)
+
+    # Any HTML ordinal suffix followed by a space
+    text = re.sub(r'(<sup>er<\/sup>|<sup>o<\/sup>|<sup>e<\/sup>|<sup>d<\/sup>)\s+', r'\1&nbsp;', text)
 
     return text
 
+
+# Usual abbreviations that must stay with the following word (titles,
+# Saint/Sainte, company names). Forms with a final dot (`M.`, `MM.`) and
+# without (`Mme`, `Dr`...) follow French usage: the dot remains only when the
+# abbreviation does not end with the last letter of the full word.
+_ABBREVIATIONS = r'M{1,2}\.|Mmes?|Mlles?|Dr|Pr|Ste?|Cie|Éts'
+_ABBREVIATION_PATTERN = re.compile(rf'\b({_ABBREVIATIONS})\s+(?=\w)')
+
+
+def add_abbreviation_nbsp(text):
+    """
+    Non-breaking space between a usual abbreviation and the following word
+    (« M. Dupont », « Dr Martin », « St Étienne »), so the abbreviation never
+    ends a line alone.
+
+    Idempotent: an abbreviation already followed by `&nbsp;` is no longer
+    followed by a space, so it does not match again.
+    """
+    return _ABBREVIATION_PATTERN.sub(r'\1&nbsp;', text)
+
+
+def add_nbsp(text):
+    """
+    Add non-breaking spaces following French typography, family by family,
+    in a fixed order.
+    """
+    text = add_quote_nbsp(text)
+    text = add_double_punctuation_nbsp(text)
+    text = add_math_sign_nbsp(text)
+    text = add_numbered_reference_nbsp(text)
+    text = add_unit_nbsp(text)
+    text = add_percent_currency_nbsp(text)
+    text = add_ordinal_suffix_nbsp(text)
+    text = add_abbreviation_nbsp(text)
+    return text

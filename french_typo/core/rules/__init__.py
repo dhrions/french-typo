@@ -1,6 +1,12 @@
 from .nbsps import (
     remove_all_nbsp,
     add_nbsp,
+    add_quote_nbsp,
+    add_double_punctuation_nbsp,
+    add_math_sign_nbsp,
+    add_numbered_reference_nbsp,
+    add_unit_nbsp,
+    add_percent_currency_nbsp,
     add_ordinal_suffix_nbsp,
     add_abbreviation_nbsp,
 )
@@ -13,6 +19,12 @@ from .times import format_times
 __all__ = [
     "remove_all_nbsp",
     "add_nbsp",
+    "add_quote_nbsp",
+    "add_double_punctuation_nbsp",
+    "add_math_sign_nbsp",
+    "add_numbered_reference_nbsp",
+    "add_unit_nbsp",
+    "add_percent_currency_nbsp",
     "add_ordinal_suffix_nbsp",
     "add_abbreviation_nbsp",
     "clean_nbsp_after_comma",
