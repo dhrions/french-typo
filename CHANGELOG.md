@@ -1,6 +1,58 @@
 # CHANGELOG
 
 
+## v1.9.0 (2026-12-21)
+
+### Other
+
+- 📝 docs: document TYP-14, TYP-16 and fixed-template lists, close their TODO tasks
+  ([`ea7a60c`](https://github.com/dhrions/french-typo/commit/ea7a60c61e98000cb833439860126763c3c65d86))
+
+### ✨
+
+- ✨ feat(asciidoc): report English terms written in roman in --check mode (TYP-14)
+  ([`89dfd75`](https://github.com/dhrions/french-typo/commit/89dfd75d5246a8b95cc9dc6aec92e6c58f66ab9c))
+
+- ✨ feat(typography): write times of day as « 13 h 20 » outside code (TYP-16)
+  ([`56c3b28`](https://github.com/dhrions/french-typo/commit/56c3b2840efae842a42ab901db5b9d3db0a64693))
+
+New core rule french_typo/core/rules/times.py, enabled by the AsciiDoc adapter on prose only (inline
+  code, blocks, URLs, macro targets and attribute entries stay untouched). Clock notation (13:20,
+  08:00, 12:21:46) and the unspaced h notation (13h20, 13H20, 8h00, 2h45min) are rewritten; ratios,
+  ports, addresses, datetimes, UTC offsets, invalid values and H:MM:00 are left alone. With --nbsp
+  every space of the time is non-breaking. Anki output is deliberately excluded.
+
+### 🐛
+
+- 🐛 fix(asciidoc): leave fixed-template lists, sentence items and nav.adoc unpunctuated (LIS-21,
+  LIS-16)
+  ([`6afcd41`](https://github.com/dhrions/french-typo/commit/6afcd41c3296fc18c8e0dfc7722ca9ae4b602973))
+
+- Lists with a fixed template keep their items as written (LIS-21): under a "Renvois", "Points
+  ouverts" or "Sources" heading, under a dated journal heading in any file, or whose top-level items
+  all open on the same bold labels in at least 2 lists of the page. Detection mirrors
+  writing-style's check_lists.py, in its own module list_templates.py. - A non-last item that opens
+  on an uppercase letter keeps its final period instead of getting ';' (LIS-16: a complete sentence
+  ends with '.'). - Antora nav.adoc files are menus: their lists are never punctuated. - A nested
+  item or a block delimiter (====, |===...) now ends the item above it, instead of being punctuated
+  as its last line ("====." and nested items losing their period).
+
+- 🐛 fix(asciidoc): leave tables, glossed questions and capital-or-digit sentence items unpunctuated
+  (LIS-16, LIS-21)
+  ([`5dd1495`](https://github.com/dhrions/french-typo/commit/5dd149561124281187a0e3bb4c349eada8c6c1bb))
+
+- List items inside a table (|===, ,===, :===, !===, nested included) are not punctuated:
+  check_lists.py skips table content. - A question followed by a gloss, "... ? (libre)", ends as a
+  question and is left alone (check_lists.py QUESTION_GLOSS). - A non-last item keeps its final
+  period unless it opens on a lowercase letter, exactly check_lists.py's test: digits, emoji and
+  anchors count as sentence openings. - A constrained single-star label, *Passage*, counts as a bold
+  label when spotting repeated card templates. - Template section headings (Renvois, Points ouverts,
+  Sources) match in any case: "= Les sources".
+
+- 🐛 fix(asciidoc): skip quotations and bibliographic entries in the TYP-14 check
+  ([`ba167f1`](https://github.com/dhrions/french-typo/commit/ba167f120fc78ba82e54d91fa5d89ff96351685e))
+
+
 ## v1.8.1 (2026-12-20)
 
 ### Other
