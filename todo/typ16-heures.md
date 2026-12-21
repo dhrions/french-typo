@@ -1,3 +1,0 @@
-# Écrire les heures en « 13 h 20 » hors code (TYP‑16)
-
-**TYP‑16, les heures en « 13 h 20 »** (relevé le 11/12/2026) : `writing-style` veut qu'une heure lue dans une phrase s'écrive « 13 h 20 », « 8 h » ou « 12 h 21 min 46 s », avec des insécables autour de « h », et non `13:20`, `13h20` ou `08:00`. L'outil peut la réécrire dans le texte, mais doit laisser intact le code inline et les blocs, où vivent les horodatages copiés d'un journal, qui restent des données. Le mode `--check` la signale aussi. Cas réel : `vivid-yam`, `software.adoc`, une quinzaine d'heures en `08:47` dans la prose, qui attendent cette règle pour être converties.

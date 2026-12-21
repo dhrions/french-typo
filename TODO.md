@@ -6,6 +6,4 @@ Backlog technique du dépôt (voir `conventions-suivi-taches.adoc` de `repos-met
 
 ### 🐛 Contrôle des pages de `writing-style` ([contexte](todo/controle-writing-style.md))
 
-- [ ] Signaler en mode `--check` les termes anglais en romain (TYP‑14) → [détail](todo/check-typ14-italique-anglais.md)
-- [ ] Écrire les heures en « 13 h 20 » hors code inline et blocs (TYP‑16) → [détail](todo/typ16-heures.md)
-- [ ] Ne pas ponctuer les listes à gabarit fixe (LIS‑21) → [détail](todo/listes-gabarit-fixe.md)
+- [ ] Brancher `writing-style/scripts/check_rules.py` sur `french-typo --check --nbsp --no-list-punctuation` (côté `writing-style`), puis retirer cette sous-section

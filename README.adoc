@@ -123,7 +123,8 @@ french-typo --nbsp --no-list-punctuation mon_fichier.adoc
 
 Les fichiers sont modifiés *in place*. Pour vérifier sans rien réécrire, `--check` liste
 les écarts (fichier, ligne, avant et après, l'insécable affichée `⍽`) et sort en 1 s'il y
-en a, pour un hook ou un job de CI :
+en a, pour un hook ou un job de CI ; il signale aussi, sans le réécrire, un terme anglais
+courant écrit en romain (_knowledge base_, _bootstrapping_…), hors citation et bibliographie :
 
 [source,bash]
 ----
@@ -166,6 +167,11 @@ L’adaptateur AsciiDoc permet de corriger automatiquement :
 * 📋 en ponctuant les fins d'items de liste, sauf avec `--no-list-punctuation` ; un item
   qui se termine par `:`, `?`, `!` ou `…` garde sa ponctuation, et un item écrit sur
   plusieurs lignes est ponctué à sa dernière ligne, le retrait des lignes de suite gardé ;
+* 📐 sans ponctuer les listes à gabarit fixe (sections « Renvois », « Points ouverts » et
+  « Sources », entrées sous un titre daté, libellés en gras répétés, tableaux, `nav.adoc`) ;
+  un item qui ne commence pas par une minuscule garde son point ;
+* 🕐 en écrivant les heures lues dans une phrase « 13 h 20 » (`13:20`, `13h20`, `08:00`
+  réécrits), hors code, attributs, ratios et horodatages collés à une date ;
 * 🔣 en ne prenant `‹ ›` pour des guillemets que s'ils sont espacés : collés au mot
   (`‹concept›`), ce sont des repères de gabarit, laissés tels quels ;
 * 🈳 en écrivant le vrai caractère insécable Unicode (`U+00A0`), pas l’entité HTML
