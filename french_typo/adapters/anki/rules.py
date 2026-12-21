@@ -7,18 +7,32 @@ _NBSP_AFTER_TAG_PATTERN = re.compile(r"(</(?!sup\b)[^>]+>)&nbsp;(?![:;!?])")
 _NBSP_AFTER_CLOZE_PATTERN = re.compile(r"(\}\})&nbsp;(?![:;!?%€$»])")
 
 
-def add_nbsp_with_anki_tags(text: str) -> str:
+def add_nbsp_with_anki_tags(
+    text: str,
+    *,
+    double_punctuation: bool = True,
+    percent_currency: bool = True,
+    units: bool = True,
+    ordinal_nbsp: bool = True,
+) -> str:
     """
-    Ajoute des espaces insécables en tenant compte
-    des spécificités Anki (HTML + cloze {{ }}).
+    Add non-breaking spaces specific to Anki (HTML + cloze {{ }}).
+
+    Each keyword switches off the matching core rule family
+    (see `french_typo.core.rules.nbsps.NBSP_FAMILIES`).
     """
 
-    # }} suivi d'un symbole
-    text = re.sub(r'(}})\s*([:;!?%€$])', r'\1&nbsp;\2', text)
-    text = re.sub(r'(}})\s*([°CkmgLhmin])', r'\1&nbsp;\2', text)
+    # }} followed by a double punctuation mark, a symbol or a unit
+    if double_punctuation:
+        text = re.sub(r'(}})\s*([:;!?])', r'\1&nbsp;\2', text)
+    if percent_currency:
+        text = re.sub(r'(}})\s*([%€$])', r'\1&nbsp;\2', text)
+    if units:
+        text = re.sub(r'(}})\s*([°CkmgLhmin])', r'\1&nbsp;\2', text)
 
-    # n<sup>o</sup> et suffixes ordinaux HTML suivis d'un chiffre ou d'une cloze
-    text = add_ordinal_suffix_nbsp(text)
+    # n<sup>o</sup> and HTML ordinal suffixes followed by a digit or a cloze
+    if ordinal_nbsp:
+        text = add_ordinal_suffix_nbsp(text)
 
     return text
 
@@ -58,12 +72,29 @@ def remove_multiple_nbsps(text: str) -> str:
     return re.sub(r'(&nbsp;)+', '&nbsp;', text)
 
 
-def format_anki_specific_rules(text: str) -> str:
+def format_anki_specific_rules(
+    text: str,
+    *,
+    double_punctuation: bool = True,
+    percent_currency: bool = True,
+    units: bool = True,
+    ordinal_nbsp: bool = True,
+) -> str:
     """
-    Applique toutes les règles spécifiques à Anki.
+    Apply every Anki-specific rule.
+
+    The keywords switch off the Anki side of the matching core rule families;
+    the cleanups always run.
     """
-    text = add_nbsp_with_anki_tags(text)
-    text = nbsp_before_punctuation_after_tag(text)
+    text = add_nbsp_with_anki_tags(
+        text,
+        double_punctuation=double_punctuation,
+        percent_currency=percent_currency,
+        units=units,
+        ordinal_nbsp=ordinal_nbsp,
+    )
+    if double_punctuation:
+        text = nbsp_before_punctuation_after_tag(text)
     text = remove_multiple_nbsps(text)
     text = clean_nbsp_after_html_tags(text)
     text = clean_nbsp_after_cloze(text)
