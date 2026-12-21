@@ -1,5 +1,6 @@
 * xref:index.adoc[🏠 Accueil]
 * xref:installation.adoc[🚀 Installation]
 * xref:usage.adoc[💻 Utilisation]
+** xref:incidents/incident-2026-12-21-ponctuation-des-listes.adoc[🚨 Incident 2026-12-21 — ponctuation des listes]
 * xref:workflows.adoc[🔄 Workflows]
 * xref:semantic-release.adoc[📦 Semantic Release]
