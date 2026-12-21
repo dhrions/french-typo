@@ -112,3 +112,49 @@ def test_cli_check_clean_with_italics(tmp_path):
     result = CliRunner().invoke(fix, ["--check", str(path)])
     assert result.exit_code == 0
     assert result.output == ""
+
+
+def test_term_inside_a_longer_quotation_is_not_reported():
+    for line in (
+        "footnote:[University of Reading, « Best Practice Guide: Speaking to the Masses »]",
+        "« MITRE ATT&CK is a globally-accessible knowledge base of adversary tactics »",
+        "« Inconsistencies within the knowledge base as well as the use case »",
+        "“A decision may be \"proposed\" if the project stakeholders haven't agreed”",
+        "« …combinations of building blocks ».",
+        "(trad., « an evolving knowledge base »)",
+        'Il écrit "a knowledge base of facts" ici.',
+    ):
+        assert find_roman_terms(line) == [], line
+
+
+def test_quotes_enclosing_exactly_the_term_are_still_reported():
+    assert find_roman_terms("le terme « Augmentation System » de la méthode") == [
+        "Augmentation System"
+    ]
+    assert find_roman_terms("le terme « Augmentation System » ici") == [
+        "Augmentation System"
+    ]
+    assert find_roman_terms("Boilerplate commun à chacun") == ["Boilerplate"]
+
+
+def test_list_items_under_a_sources_section_are_skipped(tmp_path):
+    text = (
+        "= Page\n\n== Sources\n\n"
+        "* link:https://x.org/a[Organizational building blocks for design]\n"
+        "* « Bottom-Up Architecture Q and A: Or »\n\n"
+        "== Suite\n\n* un use case en romain\n"
+    )
+    assert [f.line for f in _check(tmp_path, text)] == [10]
+
+
+def test_prose_under_a_sources_section_is_still_checked(tmp_path):
+    text = "== Références\n\nUne knowledge base.\n"
+    assert [f.line for f in _check(tmp_path, text)] == [3]
+
+
+def test_bibliographic_entry_is_skipped(tmp_path):
+    text = (
+        "Smith, J. (2019). Part II: with reference to teacher's knowledge base. _ZDM_.\n"
+        "Une knowledge base.\n"
+    )
+    assert [f.line for f in _check(tmp_path, text)] == [2]
