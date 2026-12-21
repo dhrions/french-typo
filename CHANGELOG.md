@@ -1,6 +1,88 @@
 # CHANGELOG
 
 
+## v1.11.0 (2026-12-21)
+
+### Other
+
+- ♻️ refactor(core): split the nbsp families into a subpackage
+  ([`7a3d6fa`](https://github.com/dhrions/french-typo/commit/7a3d6fa3b981d65192488b783ada69ab4be11235))
+
+nbsps.py had reached 222 lines with two families still to come. The families move to thematic
+  modules (punctuation, measures, words) and the package __init__ keeps only the family order and
+  add_nbsp; every public name is still importable from french_typo.core.rules.nbsps.
+
+- 📝 docs: document rule switches and --disable, close the rule-selection milestone
+  ([`287f8d4`](https://github.com/dhrions/french-typo/commit/287f8d46810408eecac8de58339558b9d56b67d1))
+
+### ✨
+
+- ✨ feat(cli): add --disable to switch a typography rule off
+  ([`f4c6d6c`](https://github.com/dhrions/french-typo/commit/f4c6d6cb51f6c8462a0d3006fb0f3827bd20f117))
+
+- ✨ feat(core): nbsp between a noun and its roman numeral
+  ([`0dc0119`](https://github.com/dhrions/french-typo/commit/0dc0119fa0c311173efb931f08772541866448ab))
+
+New roman_numerals nbsp family, ported from the anki-french-typo add-on: « Louis XIV », « chapitre
+  III », « Louis {{c1::XIV}} ». Same noun list and name heuristic as the add-on, with guards it
+  lacks: numerals use I, V, X, L only (no « type C », CD, DC, CV, MIX, CDI), a lone L is a size, a
+  lone I after a name needs an ordinal suffix (« François Ier », not « Then I »), a lone V or X
+  after a sentence's first word is a variable (« Soit X »), and capitalised function words are never
+  names (« Au XVIIIe siècle »). On by default, behind the roman_numerals_enabled switch of
+  format_text and format_anki_html: on the 4 measured repositories it changes 160 AsciiDoc lines,
+  all noun + numeral.
+
+- ✨ feat(core): nbsp between the groups of digits of a number
+  ([`b7e2869`](https://github.com/dhrions/french-typo/commit/b7e2869dbbd5881de71cf833e1fdd4839b8f9734))
+
+New digit_groups nbsp family, ported from the anki-french-typo add-on: « 1 000 000 » becomes «
+  1&nbsp;000&nbsp;000 ». Stricter than the add-on: the first group has 1 to 3 digits and starts the
+  number, so years (« 2026 2027 », « en 2026 100 personnes »), small-number lists, phone numbers and
+  identifiers stay apart. On by default, behind the digit_groups_enabled switch of format_text and
+  format_anki_html: on the 4 measured repositories it changes 168 AsciiDoc lines, all true
+  thousands.
+
+### 🐛
+
+- 🐛 fix(anki): keep the unit nbsp after a cloze
+  ([`9005179`](https://github.com/dhrions/french-typo/commit/9005179bee5bc2724f56f61db28d3434bee16b42))
+
+{{c1::5}} km lost its nbsp: the units rule put it after the cloze, then clean_nbsp_after_cloze
+  removed it because units were missing from its lookahead. The cleanup now keeps a nbsp before a
+  whole unit symbol when the units family is on, and still removes it when the family is off.
+
+- 🐛 fix(anki): never insert a space after a cloze before a unit
+  ([`8474077`](https://github.com/dhrions/french-typo/commit/8474077cfffa38d5948b801d69b0a34c9d9bbf25))
+
+The Anki unit rule turned '}}' followed by any of the letters °CkmgLhmin into '}}&nbsp;', inserting
+  a space that was not there: {{c1::5}}min became {{c1::5}} min and {{c1::rapide}}ment was cut in
+  two. It now only turns an existing space into a nbsp, and only when a whole unit symbol (shared
+  with the core units rule as UNIT_SYMBOLS) ends where a measure ends.
+
+- 🐛 fix(core): nbsp after an abbreviation followed by a cloze
+  ([`fd24b7e`](https://github.com/dhrions/french-typo/commit/fd24b7ef5de4b6a89cdbd44da899925864505974))
+
+« M. {{c1::Dupont}} » got no nbsp: the lookahead (?=\w) failed on the cloze's opening braces. A
+  following {{ is now accepted.
+
+- 🐛 fix(core): no nbsp after an ordinal suffix before punctuation
+  ([`f130346`](https://github.com/dhrions/french-typo/commit/f1303469c689264332a558c634cf44c760bd7f84))
+
+« 4<sup>e</sup> , » became « 4<sup>e</sup>&nbsp;, »: the suffix rule turned any following space into
+  a nbsp. It now does so only when the word the ordinal binds to follows (a word, a number, a cloze
+  or an opening tag), as the add-on already does since its note 1783252411686.
+
+- 🐛 fix(core): stop taking the first letter of a word for an hour or a unit
+  ([`ca4f97e`](https://github.com/dhrions/french-typo/commit/ca4f97e49507678daa49e3368b7ec23503dbc13a))
+
+The hours rule (\d+)\s*(h)(\d*) had no boundary: « 3 hommes » and « 1 000 habitants » got a nbsp. «
+  h » now has to be followed by its minutes or end the word. The units rule had the same flaw
+  through two gaps: an apostrophe ended the unit (« en 1789 l'Assemblée », « 2 s'opposent ») and
+  IGNORECASE made « M. Dupont » a metre and « N53M » a measure. It is now case-sensitive (lowercase
+  l kept for the litre), refuses an apostrophe after the symbol, and accepts a ² or ³ exponent (« 5
+  000 m² »). Currency keeps its nbsp after a multiplier (« 60 M€ », « 1 Md€ »).
+
+
 ## v1.10.0 (2026-12-21)
 
 ### Other
