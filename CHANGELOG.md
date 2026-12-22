@@ -1,6 +1,30 @@
 # CHANGELOG
 
 
+## v1.14.0 (2026-12-22)
+
+### Other
+
+- 📝 docs(todo): let --check and --nbsp leave AsciiDoc attribute lines alone
+  ([`36f4ca1`](https://github.com/dhrions/french-typo/commit/36f4ca1b9e114e39c21511f11f2c1ef2b1a72409))
+
+- 📝 docs(todo): limit a template page title to the lists right under it
+  ([`3c431a6`](https://github.com/dhrions/french-typo/commit/3c431a63f9af80a8712817343e917c2a015bcfa5))
+
+### ✨
+
+- ✨ feat(cli): let --disable attributes leave the attribute entries as written
+  ([`092fe16`](https://github.com/dhrions/french-typo/commit/092fe16cf5e2a74c47f19d2161e28c4502151603))
+
+### 🐛
+
+- 🐛 fix(times): leave the positions cited after a source name alone
+  ([`9c686b9`](https://github.com/dhrions/french-typo/commit/9c686b95592c70365402488ff16891dcb0003802))
+
+- 🐛 fix(units): bind a number to a duration written in full
+  ([`d0a455a`](https://github.com/dhrions/french-typo/commit/d0a455a9cc0fb2f510b8006d5c37aa5b5810b22c))
+
+
 ## v1.13.0 (2026-12-21)
 
 ### Other
