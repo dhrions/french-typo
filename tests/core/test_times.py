@@ -35,6 +35,8 @@ N = "&nbsp;"
         ("|13:20", "|13 h 20"),
         ("Vers 17:43 : la box", "Vers 17 h 43 : la box"),
         ("le 26/11 à 17:34", "le 26/11 à 17 h 34"),
+        ("ouvert (13:20, 14:05)", "ouvert (13 h 20, 14 h 05)"),
+        ("Panne. (Vers 17:43, 18:10)", "Panne. (Vers 17 h 43, 18 h 10)"),
     ],
 )
 def test_rewritten(text, expected):
@@ -48,6 +50,9 @@ def test_rewritten(text, expected):
         "16:9", "4:3", "2:1", "format 16:10", "écran 16:10", "ratio 16:9",
         "localhost:8080", "port :443", "10.0.0.1:22", "fe80::12:34", "aa:bb:12:34",
         "1.2:3", "13:20,5", "1,13:20", "dit Jean 3:16",
+        # References to a passage: the bracket does not hide the capitalised word, and what
+        # follows the first reference is one too (a position in a recording, a verse).
+        "la raison (Dup 08:30)", "la raison (Dup 08:30, 09:26)", "dit Jean 13:16, 14:12 et 15:10",
         # Data: ISO datetimes and datetimes.
         "2026-12-11T13:20", "2026-12-11 13:20:00", "2026-12-11 13:20",
         # Invalid values.

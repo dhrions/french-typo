@@ -21,7 +21,8 @@ on purpose:
   differs (« 1 h 30 min » or « 1 h 30 »), so it is not guessed;
 * a clock time after a word that announces a ratio or a score (« format 16:10 »), or after a
   capitalised word inside a sentence (« Jean 3:16 », a verse; « Vers 17:43 » at the start of
-  a sentence is still rewritten);
+  a sentence is still rewritten), even behind an opening bracket (« la raison (Dup 08:30) »,
+  a position in a recording), as well as the clock times listed after it (« Dup 08:30, 09:26 »);
 * an uppercase « H » unless written ``13H20``: ``1H`` may be a half-year.
 
 Inline code and blocks are masked by the AsciiDoc adapter before core rules run: a timestamp
@@ -77,17 +78,33 @@ _RATIO_WORD_BEFORE = re.compile(
     re.IGNORECASE,
 )
 _LAST_WORD = re.compile(rf"(\S+){_SPACE}+$")
+_OPENING_BRACKETS = "(["
+# The clock time that comes before, in a list or a range: « 08:30, » in « 08:30, 09:26 ».
+_PREVIOUS_CLOCK = re.compile(
+    rf"\d{{1,2}}:\d{{2}}(?::\d{{2}})?(?:{_SPACE}*[,;–-]{_SPACE}*|{_SPACE}+(?:et|ou|à){_SPACE}+)$"
+)
 
 
 def _after_proper_noun(prefix: str) -> bool:
     """True when `prefix` ends with a capitalised word that does not start a sentence."""
     match = _LAST_WORD.search(prefix)
-    if not match or not match.group(1)[0].isupper():
+    if not match:
+        return False
+    word = match.group(1).lstrip(_OPENING_BRACKETS)
+    if not word or not word[0].isupper():
         return False
     before = prefix[: match.start(1)].rstrip(" \t\u00a0")
     if before.endswith(NBSP_ENTITY):
         before = before[: -len(NBSP_ENTITY)].rstrip()
     return bool(before) and (before[-1].isalnum() or before[-1] == ",")
+
+
+def _before_clock_list(prefix: str) -> str:
+    """`prefix` without the clock times listed right before its end: a list shares the reading
+    of its first item."""
+    while match := _PREVIOUS_CLOCK.search(prefix):
+        prefix = prefix[: match.start()]
+    return prefix
 
 
 def _separator(original: str | None, nbsp: bool) -> str:
@@ -122,7 +139,7 @@ def _rewrite_clock(match: re.Match[str], *, nbsp: bool) -> str:
         return original
     if second == "00":
         return original
-    prefix = match.string[: match.start()]
+    prefix = _before_clock_list(match.string[: match.start()])
     if _RATIO_WORD_BEFORE.search(prefix) or _after_proper_noun(prefix):
         return original
     if second is None:
