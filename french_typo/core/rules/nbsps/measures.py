@@ -24,14 +24,20 @@ _UNIT_PATTERN = re.compile(
     rf"(\d)\s*((?:{UNIT_SYMBOLS}|l)[²³]?)(?![\w'’]|[‑-]\d)"
 )
 
+# Durations written in full (« 7 jours », « 3 à 5 ans »): whole words only, so that
+# « 3 heureux » stays apart. Only an ordinary space is turned.
+_DURATION_PATTERN = re.compile(r"(\d) +((?:heure|minute|seconde|jour|an)s?)(?![\w'’-])")
+
 
 def add_unit_nbsp(text):
     """
     Non-breaking space between a number and its unit: hours (« 2 h »,
-    « 2 h30 ») then units of measure (« 10 cm », « 20 km »).
+    « 2 h30 »), units of measure (« 10 cm », « 20 km »), then durations
+    in full (« 7 jours »).
     """
     text = _HOURS_PATTERN.sub(r'\1&nbsp;\2', text)
-    return _UNIT_PATTERN.sub(r'\1&nbsp;\2', text)
+    text = _UNIT_PATTERN.sub(r'\1&nbsp;\2', text)
+    return _DURATION_PATTERN.sub(r'\1&nbsp;\2', text)
 
 
 def add_percent_currency_nbsp(text):

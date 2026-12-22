@@ -41,7 +41,7 @@ La colonne « Où et comment » dit l'adaptateur (AsciiDoc, Anki) et, pour une
 |une espace insécable sépare un nombre de son unité, monnaie comprise
 |réécrite
 |AsciiDoc avec `--nbsp`, et Anki (`--disable units` pour l'unité, `--disable percent-currency` pour `€` et `$`)
-|—
+|en toutes lettres, seules les durées sont reconnues : an, jour, heure, minute et seconde
 
 |une espace insécable sépare les groupes de 3 chiffres
 |réécrite
