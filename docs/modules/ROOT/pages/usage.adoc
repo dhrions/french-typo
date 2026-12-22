@@ -59,7 +59,7 @@ L'option `--disable` désactive une règle par son nom et se répète. Le même 
 french-typo --nbsp --disable digit-groups --disable roman-numerals docs/
 ----
 
-Les noms acceptés sont les 15 de ce tableau :
+Les noms acceptés sont les 16 de ce tableau :
 
 [cols="2,5",options="header"]
 |===
@@ -109,6 +109,9 @@ Les noms acceptés sont les 15 de ce tableau :
 
 |`unit-normalization`
 |unités normalisées (`KM` devient `km`)
+
+|`attributes`
+|toutes les règles, dans la seule valeur des attributs (`:description:`, `:keywords:`)
 |===
 
 Pour savoir ce que l'outil fait de chacune des 20 règles de typographie qu'il vise, voir xref:regles-appliquees.adoc[la page des règles appliquées].

@@ -2,7 +2,8 @@
 
 Each name is a short, stable kebab-case identifier; the value is the keyword of
 `format_text` that turns that rule family off when False, with a one-line
-description of the rule (French, shown in the documentation).
+description of the rule (French, shown in the documentation). `attributes` is the exception:
+the AsciiDoc formatter handles it itself, and leaves the attribute entries as written.
 """
 
 DISABLE_NAMES = {
@@ -21,6 +22,7 @@ DISABLE_NAMES = {
     "superscripts": ("format_sup_numbers_enabled", "ordinaux et n° en exposant (1^er^)"),
     "useless-spaces": ("useless_spaces_enabled", "espaces superflues supprimées"),
     "unit-normalization": ("unit_normalization_enabled", "unités normalisées (10 KM devient 10 km)"),
+    "attributes": ("attributes_enabled", "toutes les règles dans la valeur des attributs (:description:)"),
 }
 
 

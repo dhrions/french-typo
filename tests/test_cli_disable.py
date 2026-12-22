@@ -24,6 +24,7 @@ CASES = {
     "superscripts": ("Le 2e étage.", f"Le 2^e^{NBSP}étage.", "Le 2e étage."),
     "useless-spaces": ("Deux  espaces ici.", "Deux espaces ici.", "Deux  espaces ici."),
     "unit-normalization": ("Voir 10 KM.", f"Voir 10{NBSP}km.", "Voir 10 KM."),
+    "attributes": (":description: Un titre : 10 KM.", f":description: Un titre{NBSP}: 10{NBSP}km.", ":description: Un titre : 10 KM."),
 }
 
 
@@ -91,6 +92,17 @@ def test_unknown_name_is_rejected(tmp_path):
     assert result.exit_code != 0
     assert "nope" in result.output
     assert page.read_text(encoding="utf-8") == "Voir 10 KM.\n"
+
+
+def test_disable_attributes_leaves_the_prose_rules_on(tmp_path):
+    page = tmp_path / "p.adoc"
+    page.write_text(":keywords: un : deux\n\nUn titre : la suite.\n", encoding="utf-8")
+
+    result = CliRunner().invoke(fix, ["--nbsp", "--disable", "attributes", str(page)])
+
+    assert result.exit_code == 0
+    expected = f":keywords: un : deux\n\nUn titre{NBSP}: la suite.\n"
+    assert page.read_text(encoding="utf-8") == expected
 
 
 @pytest.mark.parametrize("name", ["superscripts", "times", "dates"])

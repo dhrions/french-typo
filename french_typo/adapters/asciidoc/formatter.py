@@ -73,6 +73,9 @@ def _format_lines(
     open_delimiter = None
     # Line index -> is_last, for the last line of an item written over several lines.
     pending_item_ends = {}
+    # Not a `format_text` switch: popped before the others reach the core engine.
+    switches = dict(switches or {})
+    format_attributes = switches.pop("attributes_enabled", True)
     # Lists with a fixed template or inside a table keep their items as written.
     template_items = spared_item_lines(lines) if punctuate_lists else frozenset()
 
@@ -102,7 +105,7 @@ def _format_lines(
         attribute = ATTRIBUTE_ENTRY.match(line)
         if attribute:
             name, value = attribute.groups()
-            if not value.strip():
+            if not format_attributes or not value.strip():
                 result.append(line)
                 continue
             result.append(name + _format_prose(
@@ -113,7 +116,7 @@ def _format_lines(
 
         next_line = lines[i + 1] if i + 1 < len(lines) else ""
         # A journal entry heading ("== 2026-12-14 · ...") follows its template, date included.
-        line_switches = {**(switches or {}), "format_dates_enabled": False} \
+        line_switches = {**switches, "format_dates_enabled": False} \
             if DATED_ENTRY.match(line) else switches
 
         # 🔹 Règle : ligne introductive avant une liste
