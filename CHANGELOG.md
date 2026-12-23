@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v1.14.1 (2026-12-23)
+
+### 🐛
+
+- 🐛 fix(units): bind a number to a unit of information
+  ([`f9e045d`](https://github.com/dhrions/french-typo/commit/f9e045db0e980a8b91798d5c817a325fe692f38c))
+
+
 ## v1.14.0 (2026-12-22)
 
 ### Other
