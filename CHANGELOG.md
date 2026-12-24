@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v1.14.2 (2026-12-24)
+
+### 🐛
+
+- 🐛 fix(asciidoc): let a page title spare only the lists right under it
+  ([`d100be2`](https://github.com/dhrions/french-typo/commit/d100be2b419dff13ad89bfa7dc0ada311357db12))
+
+
 ## v1.14.1 (2026-12-23)
 
 ### 🐛
