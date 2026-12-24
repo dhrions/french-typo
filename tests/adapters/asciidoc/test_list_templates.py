@@ -273,3 +273,29 @@ def test_lowercase_sources_title_is_a_template_section():
         "* https://en.wikipedia.org/wiki/Debate[Wikipédia, « Debate »^]\n"
     )
     assert format_asciidoc_text(content) == content
+
+
+# A page title only counts for the lists right under it, unless the page is a bibliography
+
+
+def test_page_title_spares_the_list_right_under_it():
+    content = "= Les renvois\n\n* xref:a.adoc[A]\n* xref:b.adoc[B]\n"
+    assert format_asciidoc_text(content) == content
+
+
+def test_page_title_does_not_spare_the_sections_of_the_page():
+    for title in ("Les renvois", "Veille des sources", "Registre et points ouverts"):
+        content = f"= {title}\n\n== La règle\n\n* un mot\n* une phrase\n"
+        expected = f"= {title}\n\n== La règle\n\n* un mot ;\n* une phrase.\n"
+        assert format_asciidoc_text(content) == expected
+
+
+def test_bibliography_page_spares_its_sections():
+    for title in ("Sources", "Les sources", f"📚{NBSP}Les sources"):
+        content = f"= {title}\n\n== Le droit\n\n* code pénal, article 323-1\n* arrêt de 2015\n"
+        assert format_asciidoc_text(content) == content
+
+
+def test_template_section_spares_its_subsections():
+    content = "= Page\n\n== Sources\n\n=== Livres\n\n* un livre\n* un article\n"
+    assert format_asciidoc_text(content) == content

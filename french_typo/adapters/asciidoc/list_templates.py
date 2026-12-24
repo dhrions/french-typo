@@ -6,23 +6,21 @@ the ' ;' / '.' of an enumeration. The detection mirrors an existing list checker
 (`TEMPLATE_SECTION`, `DATED_ENTRY`, `labels()`), so both tools agree on what a template
 is. A list is a template when:
 
-* it sits under a "Renvois", "Points ouverts" or "Sources" heading, in any case ("= Les
-  sources"; the checker is case-sensitive) (a "Sources" entry follows its
-  bibliographic style: APA puts no period after a DOI);
+* it sits under a "Renvois", "Points ouverts" or "Sources" section, in any case,
+  subsections included (a "Sources" entry follows its bibliographic style: APA puts no
+  period after a DOI); a page title ("= Les renvois", "= Veille des sources") counts for
+  the lists right under it only, unless the whole page is a bibliography ("= Sources",
+  "= Les sources"), whose sections are spared too;
 * it sits under a dated heading, "=== 14/12/2026 : ..." or "== 2026-12-14 · ...", the
   entries of a journal; unlike the checker, in any file, not only journal.adoc and
   decisions.adoc (journals live elsewhere in some documentation sets);
 * all its top-level items open on a bold label, "**Groupe**" or the constrained
   "*Passage*", and the same tuple of labels opens at least 2 lists of the page, the
-  fields of a card (unlike the checker, which only spares them the lead-in and only
-  knows "**label**", they are spared the punctuation too).
+  fields of a card (unlike the checker, which only spares them the lead-in, they are
+  spared the punctuation too).
 
 Items inside a table ("|===", ",===", ":===", "!===") are not punctuated either:
 the checker skips table content.
-
-Both headings conditions hold for any ancestor heading, subsections included, where
-the checker looks at the nearest heading and the enclosing "==" section only: a
-rewriting tool errs on the side of leaving a line alone.
 
 A navigation file (Antora's `nav.adoc`) is a menu, not an enumeration: none of its lists
 is punctuated.
@@ -42,6 +40,8 @@ ITEM = re.compile(r"^(\*+|\.+|-) (.*)$")
 HEADING = re.compile(r"^(=+)\s+\S")
 DATED_ENTRY = re.compile(r"^==+ (\d\d/\d\d/\d{4} :|\d{4}-\d\d-\d\d ·) ")
 TEMPLATE_SECTION = re.compile(r"(?:^|\s)(Renvois|Points ouverts|Sources)\s*$", re.IGNORECASE)
+# A page that is a bibliography from end to end, "= Sources" or "= 📚 Les sources".
+BIBLIOGRAPHY_PAGE = re.compile(r"^=\s+(?:\W+\s)?(?:Les\s+)?Sources\s*$", re.IGNORECASE)
 # "**label**", or the constrained "*label*" (a pair of single stars, not half of "**").
 BOLD_LABEL = re.compile(r"^(?:\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*(?![*\w]))")
 TABLE_DELIMITER = re.compile(r"^[|,:!]={3,}$")
@@ -89,8 +89,13 @@ def _labels(items: list) -> tuple | None:
 
 
 def _is_template_heading(headings: list) -> bool:
+    """True under a dated or template section, at any depth. The page title counts only
+    for the lists right under it, or when it names a bibliography."""
     titles = [title.replace(NBSP, " ") for _, title in headings]
-    return any(DATED_ENTRY.match(t) or TEMPLATE_SECTION.search(t) for t in titles)
+    if any(BIBLIOGRAPHY_PAGE.match(t) for t in titles):
+        return True
+    sections = [t for t in titles if t.startswith("==")]
+    return any(DATED_ENTRY.match(t) or TEMPLATE_SECTION.search(t) for t in sections or titles)
 
 
 def _lists(lines: list):

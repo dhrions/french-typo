@@ -256,7 +256,7 @@ L’adaptateur AsciiDoc corrige automatiquement le texte, selon [.underline]#12 
   qui se termine par `:`, `?`, `!` ou `…` garde sa ponctuation, et un item écrit sur
   plusieurs lignes est ponctué à sa dernière ligne, le retrait des lignes de suite gardé ;
 * 📐 sans ponctuer les **listes à gabarit fixe** (sections « Renvois », « Points ouverts » et
-  « Sources », entrées sous un titre daté, libellés en gras répétés, tableaux, `nav.adoc`) ;
+  « Sources », pages `= Les sources`, entrées sous un titre daté, libellés en gras répétés, tableaux, `nav.adoc`) ;
   un item qui ne commence pas par une minuscule garde son point ;
 * 🕐 en écrivant les **heures** lues dans une phrase « 13 h 20 » (`13:20`, `13h20`, `08:00`
   réécrits), hors code, attributs, ratios et horodatages collés à une date ;
